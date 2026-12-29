@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-0.4.3.1-CC0A0A" alt="Version 0.4.3.1" />
+  <img src="https://img.shields.io/badge/version-0.4.5.3-CC0A0A" alt="Version 0.4.5.3" />
   <img src="https://img.shields.io/badge/platform-Windows%2010%2F11%20x64-1f6feb" alt="Windows x64" />
   <img src="https://img.shields.io/badge/built%20with-.NET%208%20WPF-555555" alt=".NET 8 WPF" />
   <img src="https://img.shields.io/badge/mode-Standalone%20%26%20Portable-2ea043" alt="Standalone & Portable" />
@@ -25,7 +25,7 @@
 
 **KaloZip** is a clean, standalone Windows desktop archive manager (`KaloZip.App.exe`) and command-line utility (`KaloZip.Cli.exe`) designed to combine the simplicity and friendliness of classic tools like **HaoZip** and **WinRAR** with a modern, ad-free .NET 8 WPF interface.
 
-No external 7-Zip installation is required — KaloZip ships with a separate, replaceable LGPL-2.1+ 7-Zip engine inside `engine\`, so it works completely offline and portable right out of the folder. A full PDF User Guide is available in [`docs/KaloZip_User_Guide_v0.4.2.1.pdf`](docs/KaloZip_User_Guide_v0.4.2.1.pdf).
+No external 7-Zip installation is required — KaloZip ships with a separate, replaceable LGPL-2.1+ 7-Zip engine inside `engine\`, so it works completely offline and portable right out of the folder. A full PDF User Guide is available in [`docs/KaloZip_User_Guide_v0.4.5.3.pdf`](docs/KaloZip_User_Guide_v0.4.5.3.pdf).
 
 ---
 
@@ -41,7 +41,7 @@ No external 7-Zip installation is required — KaloZip ships with a separate, re
 
 ---
 
-## Key Features (v0.4.3.1)
+## Key Features (v0.4.5.3)
 
 - **Multi-Format Archive Support (Built-In & Standalone):**
   - **Read, Browse, Test & Extract:** `ZIP`, `7Z`, `RAR` / `RAR5`, `TAR`, `GZIP` (`.gz`, `.tar.gz`, `.tgz`), `BZIP2` (`.bz2`, `.tar.bz2`, `.tbz2`), `XZ` (`.xz`, `.tar.xz`, `.txz`), `CAB`, `ISO` / `UDF`, `WIM` / `SWM` / `ESD`, `ARJ`, `LZH` / `LHA`, `CPIO`, `DEB`, `RPM`, `CHM`, `Z`, `DMG`, `VHD` / `VHDX`, and split volumes (`.001`).
@@ -71,7 +71,7 @@ No external 7-Zip installation is required — KaloZip ships with a separate, re
 - **Themes, Dialogs & Desktop Polish:**
   - **Light / Dark / Follow Windows** themes with global theme-aware `CheckBox` and `ListView` styles.
   - **Extract dialog** includes **`Create a folder named '<archive>'`**, overwrite policies (`Ask`, `Overwrite`, `Skip`, `Keep both`), path toggle, and password input.
-  - Redesigned **3-tab Settings window** (zero scrollbar) accessible from both **Home** and **Browse**, plus a styled modal **About** dialog.
+  - Redesigned **3-tab Settings window** (zero scrollbar) accessible from both **Home** and **Browse**, plus a styled modal **About** dialog with an on-demand, zero-telemetry **Check updates** button.
 
 ---
 
@@ -114,7 +114,7 @@ HaozipClone/
 ├── Directory.Build.props               # Single source of truth for version (x.x.x.x)
 ├── THIRD_PARTY_NOTICES.txt             # MIT & LGPL-2.1+ attribution
 ├── docs/
-│   └── KaloZip_User_Guide_v0.4.2.1.pdf # Complete illustrated User Guide
+│   └── KaloZip_User_Guide_v0.4.5.3.pdf # Complete illustrated User Guide
 ├── engine/                             # Bundled replaceable 7-Zip 26.06 engine (LGPL-2.1+)
 │   ├── 7z.exe
 │   ├── 7z.dll
@@ -122,7 +122,9 @@ HaozipClone/
 │   ├── 7zCon.sfx
 │   └── 7-Zip-License.txt
 ├── scripts/
-│   └── package-portable.ps1            # Builds standalone portable release in dist\
+│   ├── package-portable.ps1            # Builds standalone portable release in dist\
+│   ├── KaloZip.iss                     # Inno Setup 6 per-user installer script
+│   └── build-installer.ps1             # Builds portable folder, .zip & Setup .exe
 ├── src/
 │   ├── KaloZip.Core/                   # Core archive service, providers, models, CRC-32
 │   ├── KaloZip.App/                    # .NET 8 WPF desktop application (MVVM)
@@ -138,9 +140,9 @@ HaozipClone/
 
 ## User Guide
 
-A complete, illustrated PDF guide covering every screen, toolbar button, menu item, Quick Tool, keyboard shortcut, drag-and-drop workflow, and CLI command (valid for **v0.4.2.1**) is located at:
+A complete, illustrated PDF guide covering every screen, toolbar button, menu item, Quick Tool, keyboard shortcut, drag-and-drop workflow, and CLI command (valid for **v0.4.5.3**) is located at:
 
-- [`docs/KaloZip_User_Guide_v0.4.2.1.pdf`](docs/KaloZip_User_Guide_v0.4.2.1.pdf)
+- [`docs/KaloZip_User_Guide_v0.4.5.3.pdf`](docs/KaloZip_User_Guide_v0.4.5.3.pdf)
 
 ---
 

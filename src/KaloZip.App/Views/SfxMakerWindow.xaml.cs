@@ -82,7 +82,7 @@ public partial class SfxMakerWindow : Window
 
         if (!File.Exists(stub))
         {
-            StatusText.Text = "Choose a valid .sfx stub file (e.g. 7z.sfx or 7zCon.sfx).";
+            StatusText.Text = "Choose a valid .sfx stub file.";
             return;
         }
 

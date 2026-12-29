@@ -52,7 +52,7 @@
 
         <Border Background="{DynamicResource SurfaceAltBrush}" CornerRadius="8" Padding="12,9" Margin="0,14,0,14">
             <TextBlock TextWrapping="Wrap" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}"
-                       Text="Tip: Place 7z.sfx or 7zCon.sfx inside KaloZip's engine\ folder to have it auto-detected. Output is produced by concatenating stub + .7z payload."/>
+                       Text="Creates a self-extracting .exe that anyone can double-click to extract without KaloZip or 7-Zip installed."/>
         </Border>
 
         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">

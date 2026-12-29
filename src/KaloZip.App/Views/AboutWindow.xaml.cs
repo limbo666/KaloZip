@@ -28,6 +28,35 @@ public partial class AboutWindow : Window
 
     private void OnOpenRepo(object sender, RoutedEventArgs e) => OpenUrl(ProductInfo.RepositoryUrl);
 
+    private async void OnCheckUpdates(object sender, RoutedEventArgs e)
+    {
+        CheckUpdatesButton.IsEnabled = false;
+        EngineStatusText.Text = "Checking GitHub…";
+        try
+        {
+            var result = await UpdateChecker.CheckAsync();
+            EngineStatusText.Text = result.Message;
+
+            if (result.Status == UpdateStatus.UpdateAvailable && !string.IsNullOrEmpty(result.ReleaseUrl))
+            {
+                var answer = MessageBox.Show(
+                    this,
+                    $"{result.Message}\n\nOpen the GitHub release page to download it?",
+                    "Update available",
+                    MessageBoxButton.YesNo,
+                    MessageBoxImage.Information);
+                if (answer == MessageBoxResult.Yes)
+                {
+                    OpenUrl(result.ReleaseUrl);
+                }
+            }
+        }
+        finally
+        {
+            CheckUpdatesButton.IsEnabled = true;
+        }
+    }
+
     private void OnCopyInfo(object sender, RoutedEventArgs e)
     {
         var text = $"""

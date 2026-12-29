@@ -150,11 +150,12 @@
 
             <!-- Actions -->
             <Grid>
-                <TextBlock x:Name="EngineStatusText" FontSize="11.5" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center"/>
+                <TextBlock x:Name="EngineStatusText" FontSize="11.5" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" MaxWidth="220"/>
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                    <Button Content="Copy info" Style="{StaticResource SecondaryButtonStyle}" MinWidth="92" Click="OnCopyInfo"/>
-                    <Button Content="GitHub" Style="{StaticResource SecondaryButtonStyle}" MinWidth="82" Margin="8,0,0,0" Click="OnOpenRepo"/>
-                    <Button Content="Close" Style="{StaticResource PrimaryButtonStyle}" MinWidth="92" Margin="8,0,0,0" IsDefault="True" IsCancel="True"/>
+                    <Button x:Name="CheckUpdatesButton" Content="Check updates" Style="{StaticResource SecondaryButtonStyle}" MinWidth="104" Click="OnCheckUpdates"/>
+                    <Button Content="Copy info" Style="{StaticResource SecondaryButtonStyle}" MinWidth="82" Margin="6,0,0,0" Click="OnCopyInfo"/>
+                    <Button Content="GitHub" Style="{StaticResource SecondaryButtonStyle}" MinWidth="72" Margin="6,0,0,0" Click="OnOpenRepo"/>
+                    <Button Content="Close" Style="{StaticResource PrimaryButtonStyle}" MinWidth="78" Margin="6,0,0,0" IsDefault="True" IsCancel="True"/>
                 </StackPanel>
             </Grid>
         </StackPanel>
