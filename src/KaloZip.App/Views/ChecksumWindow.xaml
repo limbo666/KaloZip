@@ -1,0 +1,70 @@
+<Window x:Class="KaloZip.App.Views.ChecksumWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="File Checksum — KaloZip"
+        Icon="/Assets/kalozip.ico"
+        Width="640"
+        SizeToContent="Height"
+        ResizeMode="NoResize"
+        WindowStartupLocation="CenterOwner"
+        ShowInTaskbar="False"
+        Background="{DynamicResource WindowBackgroundBrush}"
+        Foreground="{DynamicResource TextPrimaryBrush}"
+        FontFamily="Segoe UI Variable Text, Segoe UI"
+        FontSize="13">
+    <StackPanel Margin="22,18,22,18">
+        <Grid Margin="0,0,0,14">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            <Rectangle Grid.Column="0" Width="38" Height="38" Style="{StaticResource KaloZipLogoStyle}" RadiusX="8" RadiusY="8" VerticalAlignment="Center"/>
+            <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center">
+                <TextBlock Text="File Checksum" FontSize="17" FontWeight="SemiBold"/>
+                <TextBlock x:Name="StatusText" Text="Compute CRC-32, MD5, SHA-1 and SHA-256 digests for any file."
+                           FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,2,0,0"/>
+            </StackPanel>
+        </Grid>
+
+        <Grid Margin="0,0,0,14">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <TextBox x:Name="FilePathBox" Grid.Column="0" Style="{StaticResource TextBoxStyle}" IsReadOnly="True"/>
+            <Button Grid.Column="1" Content="Browse…" Style="{StaticResource PrimaryButtonStyle}" MinWidth="96" Margin="8,0,0,0" Click="OnBrowse"/>
+        </Grid>
+
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="74"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <TextBlock Grid.Row="0" Grid.Column="0" Text="CRC-32" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondaryBrush}"/>
+            <TextBox x:Name="CrcBox" Grid.Row="0" Grid.Column="1" Style="{StaticResource TextBoxStyle}" IsReadOnly="True" FontFamily="Cascadia Mono, Consolas" FontSize="12"/>
+            <Button Grid.Row="0" Grid.Column="2" Content="Copy" Style="{StaticResource SecondaryButtonStyle}" Margin="8,0,0,0" Click="OnCopy" Tag="{Binding ElementName=CrcBox}"/>
+
+            <TextBlock Grid.Row="1" Grid.Column="0" Text="MD5" VerticalAlignment="Center" Margin="0,8,0,0" Foreground="{DynamicResource TextSecondaryBrush}"/>
+            <TextBox x:Name="Md5Box" Grid.Row="1" Grid.Column="1" Margin="0,8,0,0" Style="{StaticResource TextBoxStyle}" IsReadOnly="True" FontFamily="Cascadia Mono, Consolas" FontSize="12"/>
+            <Button Grid.Row="1" Grid.Column="2" Content="Copy" Margin="8,8,0,0" Style="{StaticResource SecondaryButtonStyle}" Click="OnCopy" Tag="{Binding ElementName=Md5Box}"/>
+
+            <TextBlock Grid.Row="2" Grid.Column="0" Text="SHA-1" VerticalAlignment="Center" Margin="0,8,0,0" Foreground="{DynamicResource TextSecondaryBrush}"/>
+            <TextBox x:Name="Sha1Box" Grid.Row="2" Grid.Column="1" Margin="0,8,0,0" Style="{StaticResource TextBoxStyle}" IsReadOnly="True" FontFamily="Cascadia Mono, Consolas" FontSize="12"/>
+            <Button Grid.Row="2" Grid.Column="2" Content="Copy" Margin="8,8,0,0" Style="{StaticResource SecondaryButtonStyle}" Click="OnCopy" Tag="{Binding ElementName=Sha1Box}"/>
+
+            <TextBlock Grid.Row="3" Grid.Column="0" Text="SHA-256" VerticalAlignment="Center" Margin="0,8,0,0" Foreground="{DynamicResource TextSecondaryBrush}"/>
+            <TextBox x:Name="Sha256Box" Grid.Row="3" Grid.Column="1" Margin="0,8,0,0" Style="{StaticResource TextBoxStyle}" IsReadOnly="True" FontFamily="Cascadia Mono, Consolas" FontSize="12"/>
+            <Button Grid.Row="3" Grid.Column="2" Content="Copy" Margin="8,8,0,0" Style="{StaticResource SecondaryButtonStyle}" Click="OnCopy" Tag="{Binding ElementName=Sha256Box}"/>
+        </Grid>
+
+        <Button Content="Close" Style="{StaticResource SecondaryButtonStyle}" MinWidth="88" HorizontalAlignment="Right" Margin="0,18,0,0" IsCancel="True"/>
+    </StackPanel>
+</Window>

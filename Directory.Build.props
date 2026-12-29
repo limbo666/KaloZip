@@ -1,0 +1,19 @@
+<Project>
+  <PropertyGroup>
+    <!--
+      KaloZip version = Major.Minor.Patch.Build (all four parts shown as x.x.x.x in the app and CLI).
+        Major  product generation (0 = preview, 1 = first public release)
+        Minor  milestone number (1 = M1, 2 = M2, 3 = M3 ...)
+        Patch  change set within the milestone (0 = milestone work, 1+ = follow-up passes)
+        Build  verified-build counter; bump it for every build that is run through build + tests
+      Bump this single value, rebuild, and record the version in the PROGRESS LOG with the test result.
+    -->
+    <Version>0.3.8.1</Version>
+    <LangVersion>12.0</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Deterministic>true</Deterministic>
+    <AnalysisLevel>latest-recommended</AnalysisLevel>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+  </PropertyGroup>
+</Project>

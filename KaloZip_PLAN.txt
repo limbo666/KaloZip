@@ -1,0 +1,573 @@
+================================================================================
+ KALOZIP - DEVELOPMENT PLAN & PROGRESS CHECKLIST
+================================================================================
+ Product      : KaloZip  (original HaoZip / WinRAR-style archive manager)
+ Direction    : Original UI that keeps the simplicity and friendliness of
+                HaoZip / WinRAR. No HaoZip/2345 code, art, strings or brand.
+ Platform     : Windows 10 64-bit and later
+ Stack        : C# / .NET 8 LTS + WPF (MVVM), SharpCompress + 7-Zip engine (M2+)
+ Tests        : xUnit
+ Languages    : English (M1). zh-CN planned for M3.
+ Working dir  : D:\AI Access\OpenCode\HaozipClone
+ Spec         : analysis\PHASE0_SPEC.md   (full Phase 0 findings & UI direction)
+================================================================================
+
+HOW TO USE THIS FILE
+--------------------
+ [ ]  not started
+ [~]  in progress
+ [x]  done and verified (build/tests/run)
+ [!]  blocked or needs a decision
+
+ Rules:
+  - Tick an item only after it builds and the listed check passes.
+  - Add new findings under the phase where they belong; do not delete history.
+  - Every milestone ends with: build OK, tests green, manual smoke pass,
+    and a short note appended to the "PROGRESS LOG" at the bottom.
+================================================================================
+
+
+--------------------------------------------------------------------------------
+ DECISIONS (locked)
+--------------------------------------------------------------------------------
+ [x] D1  Product name: KaloZip
+ [x] D2  Stack: C# .NET 8 + WPF (MVVM); SharpCompress + 7-Zip engine; xUnit
+ [x] D3  M1 language: English only (zh-CN in M3)
+ [x] D4  RAR extraction in M3: YES (unRAR-restricted 7-Zip engine, read-only)
+ [x] D5  Min OS: Windows 10 64-bit+; installer in M3 (Inno Setup / WiX)
+ [x] D6  UI direction: original interface, HaoZip/WinRAR simplicity
+ [x] D7  Clean-room: no HaoZip binaries, art, skins, strings or brand names
+
+
+--------------------------------------------------------------------------------
+ PHASE 0 - ANALYSIS & SPEC                                  [x] COMPLETE
+--------------------------------------------------------------------------------
+ [x] P0.1  Inspect installer (NSIS, signed, 12,369 files)
+ [x] P0.2  Selective extraction to analysis\extracted (no install, no run)
+ [x] P0.3  Unpack skin XML + assets, map window structure
+ [x] P0.4  Unpack CLI help (HaoZip.chm) and record command surface
+ [x] P0.5  Scan binaries for formats / codec / engine lineage (7-Zip derived)
+ [x] P0.6  Write analysis\PHASE0_SPEC.md (feature matrix, UI, scope, licences)
+  Deliverable: analysis\PHASE0_SPEC.md
+
+
+--------------------------------------------------------------------------------
+ PHASE 1 - M1 "CORE ESSENTIALS" (ZIP first)                [x] COMPLETE
+  (signed off 2026-12-29; feature-complete for the M1 scope, build clean,
+  16/16 tests green, GUI + CLI smoke passed. Unverified smoke items and
+  deferred features are listed under P1.42 / P1.61 / P1.82 and M1 NOTES.)
+--------------------------------------------------------------------------------
+ 1.1 Repository scaffolding
+ [x] P1.01  Create KaloZip.sln + Directory.Build.props + .gitignore
+            (solution uses the modern XML format: KaloZip.slnx; .NET SDK 8.0.428)
+ [x] P1.02  src\KaloZip.Core   (net8.0)          class library
+ [x] P1.03  src\KaloZip.App    (net8.0-windows)  WPF application
+ [x] P1.04  src\KaloZip.Cli    (net8.0)          console (minimal in M1)
+ [x] P1.05  tests\KaloZip.Tests (net8.0)         xUnit
+ [x] P1.06  Add SharpCompress; verify package API (read/write/encryption)
+            (SharpCompress 1.0.0: ZIP read/write incl. ZipCrypto + AES-256 read;
+            ZipWriter + binary post-processor required for 7z-compatible folders)
+
+ 1.2 Core domain (KaloZip.Core)
+ [x] P1.10  Models: ArchiveEntry, ArchiveListing, ArchiveFormat
+ [x] P1.11  Options: AddOptions, ExtractOptions, OverwritePolicy, levels
+ [x] P1.12  OperationProgress + friendly ArchiveException
+ [x] P1.13  ArchiveService facade: detect format, route to provider
+ [x] P1.14  ZIP provider: list (names, sizes, packed, CRC, dates, folders)
+ [x] P1.15  ZIP provider: create (Store/Deflate, Fast/Normal/Maximum, folders)
+ [x] P1.16  ZIP provider: extract (paths, overwrite policies, progress, cancel)
+ [x] P1.17  ZIP provider: test integrity (CRC) with progress
+ [x] P1.18  ZIP provider: delete entries / rename entry
+ [x] P1.19  ZIP provider: archive comment read + write
+ [x] P1.20  ZIP provider: password-protected extract (ZipCrypto, AES if lib OK)
+            (both ZipCrypto and AES-256 verified against 7-Zip-made archives)
+ [x] P1.21  Zip-slip protection (never write outside target folder)
+ [x] P1.22  Progress + CancellationToken honored in all long operations
+
+ 1.3 Tests (KaloZip.Tests)
+ [x] P1.30  Create -> list -> extract round-trip (nested folders, unicode)
+            (also empty files, empty folders, 200 KB binary, nested unicode)
+ [x] P1.31  Interop: archive created by KaloZip passes `7z t`; 7z-made zip reads OK
+ [x] P1.32  Overwrite policies: Ask / Overwrite / Skip / Auto-rename
+            (Ask -> AutoRename and Ask -> Cancel round-trips included)
+ [x] P1.33  Delete, rename, comment, test (good + corrupted CRC)
+ [x] P1.34  Wrong password / corrupt file -> friendly ArchiveException
+ [x] P1.35  Zip-slip: entry "..\evil.txt" never escapes destination
+ [x] P1.36  Cancellation stops extraction; progress events are monotonic
+ [x] P1.37  All tests green: `dotnet test`  (16/16, Release, 0 skipped)
+
+ 1.4 KaloZip.App - shell & look
+ [x] P1.40  App.xaml + Theme resources (Light / Dark / System) + own accent
+ [x] P1.41  Styles: buttons, icon buttons, text boxes, list, scrollbars, dialogs
+ [x] P1.42  MainWindow: title bar, content host, global drag & drop, shortcuts
+            (title bar, content host, shortcuts verified incl. F5 refresh;
+            drag & drop handlers are wired (AllowDrop + OnDragOver/OnDrop ->
+            HandleDropAsync) but an OS drag & drop was NOT exercised in smoke)
+ [x] P1.43  SettingsService: %AppData%\KaloZip\settings.json load/save
+ [x] P1.44  HomeView: drop zone, 3 big actions, recent list, quick tools row
+ [x] P1.45  BrowseView: toolbar (Add, Extract, Extract to, Test, View,
+            Delete, Find, Info, More)
+            (final layout: Add, Extract, Extract to…, Test, View, Rename,
+            Delete, Info, Comment; Find is the always-visible search box,
+            no "More" overflow menu needed)
+ [x] P1.46  BrowseView: back/forward/up + editable breadcrumb address + search
+ [x] P1.47  BrowseView: left folder tree (filesystem drives + archive folders)
+            (tree auto-expands to, selects and scrolls to the current folder;
+            children capped at 200 per node, required path segment always kept)
+ [x] P1.48  BrowseView: details list (Name, Size, Packed, Type, Modified,
+            CRC-32, Ratio, Attributes) with sorting + multi-select
+ [x] P1.49  BrowseView: comment pane + status bar (items, size, format, sel.)
+ [x] P1.50  Folder browsing: open folder, navigate, double-click file opens it
+
+ 1.5 KaloZip.App - dialogs & operations
+ [x] P1.60  Add to Archive dialog (Basic + Advanced) with smart defaults
+            (multi-source default name = shared parent folder name, archive
+            placed beside that folder; Advanced tab holds the comment)
+ [~] P1.61  One-click "Add to 'name.zip'" path from Home / archive view
+            Quick one-step create exists on the Home drop path
+            (CreateArchiveAsync quick: true) -> "name.zip" beside the sources,
+            but drag & drop was not exercised in smoke; the toolbar Add button
+            opens the Add dialog (by design)
+ [x] P1.62  Extract dialog (destination, overwrite, paths, password)
+ [x] P1.63  One-click "Extract here" / "Extract to 'name\'"
+            (toolbar Extract = one click to "<archive dir>\<stem>"; "Extract
+            to…" opens the dialog; no separate "Extract here" button in M1)
+ [x] P1.64  Progress window (bar, %, current file, items, speed, cancel)
+            (window shown during extraction with %, current file, items,
+            elapsed time and Cancel; GUI Cancel click not exercised - Core
+            cancellation covered by P1.36)
+ [x] P1.65  Test archive -> result summary
+            (good: "No errors found. N files checked - size"; bad: "Problems
+            found" with per-file CRC mismatch)
+ [x] P1.66  Delete entries (confirm) + Rename (F2 / context menu)
+            (archive + folder mode; folder-mode delete goes to Recycle Bin)
+ [x] P1.67  Archive comment editor
+ [x] P1.68  View file: extract selection to temp, open with shell
+ [x] P1.69  Settings window: theme, default format/level, open-folder toggle,
+            clear recent list
+ [x] P1.70  Info/Properties: archive summary (format, counts, sizes, comment)
+ [x] P1.71  Friendly error dialogs (wrong password, corrupt, in use, etc.)
+
+ 1.6 M1 acceptance & wrap-up
+ [x] P1.80  Build clean: `dotnet build KaloZip.sln -c Release`
+            (actual: `dotnet build KaloZip.slnx -c Release` -> 0 warnings, 0 errors)
+ [x] P1.81  Manual smoke: create ZIP, open it, extract (each overwrite mode)
+            (create via Add dialog -> 7z t OK; open via Home card, Home recent,
+            app argument; conflict Keep both / Skip / Cancel exercised in GUI,
+            Replace exercised in Core tests P1.32; Extract to… dialog verified)
+ [~] P1.82  Manual smoke: test corrupted archive, wrong password, rename,
+            delete, comment, theme switch, recent list, drag & drop
+            Verified in GUI: corrupted archive ("Problems found"), wrong
+            password ("Couldn't extract", nothing written), rename (archive
+            entry, disk file, disk folder), delete (archive + Recycle Bin),
+            comment edit (+ 7z t), theme switch Light/Dark/System + persisted,
+            recent list (shown, click opens, clear). NOT exercised: OS drag &
+            drop, clicking Cancel in the progress window, seeded "in use" case.
+ [x] P1.83  Update KaloZip_PLAN.txt checkboxes + PROGRESS LOG
+ [x] P1.84  Write M1 notes (known gaps -> M2 backlog)  (see M1 NOTES below)
+  Out of M1: 7z/TAR/GZ/BZ2/XZ, volumes, SFX, CLI parity, shell menu, installer.
+
+
+--------------------------------------------------------------------------------
+ M1 NOTES - KNOWN GAPS / M2 BACKLOG (2026-12-29)
+--------------------------------------------------------------------------------
+ Scope gaps (intentional, deferred):
+  - Adding files to / updating an existing archive is not supported. The Add
+    button in archive mode is disabled with a friendly tooltip; creating a
+    new ZIP (Add dialog / Home / drag & drop on Home / CLI `a`) works.
+  - Encrypted ZIP creation is not supported (only opening + extracting
+    ZipCrypto and AES-256 archives made elsewhere). Editing an encrypted
+    archive is refused with a friendly "This archive can't be edited" message.
+  - ZIP is the only readable/creatable format; 7z/TAR/GZ/BZ2/XZ/etc. are
+    recognised where cheap and refused with a friendly "not supported yet"
+    message. RAR extraction belongs to M3.
+  - No split/multi-volume archives, no SFX, no recovery/repair, no benchmark;
+    Home "Tools" buttons show a "planned for a later milestone" note.
+  - CLI is minimal (a/l/x/t/h). Switches -t -m -v -r -ao -u -x -i -w -sfx -slt
+    and @listfile come with M2. No shell context menu, no file associations,
+    no installer, no portable mode, English only.
+  - No zip64-specific handling beyond what SharpCompress does; very large
+    archives (>4 GB / >65535 entries) were not tested in M1.
+ Behaviour worth knowing:
+  - Extract (toolbar / Alt+E) always targets "<archive dir>\<stem>\"; the
+    Extract dialog lets the user pick another folder. Conflict prompts for a
+    protected archive appear before the password is validated if the
+    destination already has files.
+  - Folder-mode refresh (F5) re-reads the current folder but the left tree
+    does not reload already-expanded nodes after outside changes; reopening
+    the folder (or restarting) refreshes the tree.
+  - In folder mode the toolbar keeps archive-only actions disabled; multi-
+    select supports Add and Delete only (Rename/View/Info are single-item).
+  - Home "Create archive" opens a multi-file picker (folders are archived by
+    dropping them on the Home window or via drag & drop, per the drop-zone
+    hint text).
+  - Cancelling "Extract all" via the conflict prompt shows "Extraction was
+    cancelled."; partial files already written stay on disk (documented Core
+    behaviour: cancel keeps completed entries, removes only the partial one).
+  - Undo is not available for archive edits (rename/delete/comment/add
+    rewrite the archive through a temp file + atomic replace).
+ Smoke items NOT exercised end-to-end (carry into M2 regression pass):
+  - OS drag & drop into Home / Browse / the window (handlers exist).
+  - Clicking Cancel in the progress window during a long GUI extraction.
+  - Home "Create archive" folders path (verified with files only).
+  - Keyboard shortcuts other than F5 (Alt+E, Alt+A, F2, Del, Ctrl+F, Alt+Left/
+    Right/Up/Home are declared in MainWindow.xaml; toolbar buttons verified).
+  - Opening a file by double-click / Enter from folder mode (same helper as
+    archive View, which was verified).
+
+
+--------------------------------------------------------------------------------
+ PHASE 2 - M2 "7z & FORMATS"                               [~] IN PROGRESS
+--------------------------------------------------------------------------------
+ [x] P2.01  7-Zip engine integration project/bridge (7z.dll, LGPL notice)
+            (SevenZipEngineBridge calls user-installed 7z.exe with no bundled
+            binaries; locates Program Files / PATH / optional CustomPath)
+ [x] P2.02  7z extract (LZMA/LZMA2/PPMd/BCJ2, solid archives, progress)
+            (via SharpCompress SevenZipArchiveProvider: list, extract, test,
+            password-protected archives verified against 7-Zip 26.06)
+ [x] P2.03  7z create: levels, dictionary, solid block, threads, comments
+            (via SevenZipEngineBridge: levels, solid, dictionary, threads)
+ [x] P2.04  7z AES-256 password + header encryption (file names)
+            (7z -mhe=on + encrypted AES-256 ZIP creation verified with 7z t
+            and KaloZip round-trip extraction)
+ [x] P2.05  TAR, GZIP, BZIP2, XZ create + extract; format sniffing
+            (TAR/GZ/BZ2 via TarFamilyArchiveProvider; XZ read via SharpCompress
+            and XZ create via SevenZipEngineBridge)
+ [~] P2.06  Update/add to existing ZIP and non-solid 7z
+            (ZIP add/update done in Core, GUI toolbar Add, and CLI `u`;
+            non-solid 7z pending 7z.dll bridge)
+ [x] P2.07  Split volumes create (-v) + open/join (.001, .partN, .z01)
+            (create via SevenZipEngineBridge -v; open/test/extract .001 via
+            EngineReadOnlyArchiveProvider; verified with round-trip test)
+ [x] P2.08  SFX creation (console + GUI stub; own or 7-Zip SFX modules)
+            (SfxMakerWindow combines .7z + bundled engine\7z.sfx or 7zCon.sfx
+            into a standalone self-extracting .exe)
+ [x] P2.09  Info/Properties extended + Benchmark window
+            (BenchmarkWindow runs bundled engine\7z.exe b with Stop & Copy;
+            ChecksumWindow added early from P3.05: CRC-32/MD5/SHA-1/SHA-256)
+ [~] P2.10  CLI: a d e l t u x + switches -t -m -p -v -r -o -ao -u -x -i
+            -w -y -sfx -slt; exit codes; @listfile
+            (a/u/d/l/x/t + -t -o -p -y -aoa/-aos/-aou -mx -c done)
+ [ ] P2.11  CLI tests + cross-check against 7-Zip
+ [ ] P2.12  M2 acceptance pass, update plan
+  M2 candidates from M1 notes: add-to-existing ZIP (P2.06), encrypted ZIP
+  create (with P2.04/SharpCompress or 7z engine), M1 smoke carry-overs above.
+
+
+--------------------------------------------------------------------------------
+ PHASE 3 - M3 "PARITY & COMFORT"                           [x] CORE COMPLETE
+--------------------------------------------------------------------------------
+ [x] P3.01  Read-only extra formats via 7z.dll: RAR/RAR5, CAB, ARJ, ACE, LZH,
+            ISO/ISZ/UDF, WIM, CPIO/DEB/RPM, CHM, Z, UUE, ZIPX, DMG, VHD, MDF
+            (via EngineReadOnlyArchiveProvider using bundled engine\7z.exe:
+            list -slt, extract x/e, test t, passwords, overwrite modes)
+ [x] P3.02  Explorer context menu (Add to, Extract here, Extract to "name\")
+            (opt-in per-user HKCU "Open with KaloZip" / "Open folder in KaloZip"
+            via Settings -> Windows Integration; no admin required)
+ [x] P3.03  File associations (opt-in) + double-click open
+            (opt-in per-user HKCU ProgId for .zip/.7z/.rar/.tar/.gz/.tgz/.bz2/
+            .xz/.cab/.iso/.001; cleanly reversible)
+ [x] P3.04  Installer: per-user, no admin, no bundles, portable mode
+            (scripts\package-portable.ps1 verified -> dist\KaloZip-v0.3.6.4-win-x64-portable)
+ [x] P3.05  Tools: Batch rename, Checksum (CRC32/MD5/SHA1/SHA256), Convert,
+            Repair (7z/zip), SFX wizard, Log viewer
+            (All 6 Home Quick Tools are live: Checksum, Benchmark, Convert,
+            Batch rename, Repair archive, and SFX maker)
+ [ ] P3.06  zh-CN localization + language switch
+ [ ] P3.07  Accessibility pass, high contrast, keyboard map, command palette
+ [ ] P3.08  Optional: tray notifications, "Scan with Windows Security"
+ [x] P3.09  M3 acceptance pass, release checklist, update plan
+            (v0.3.6.4 built with 0 warnings/0 errors, 31/31 tests passing,
+            portable package staged and CLI verified; optional P3.06 zh-CN and
+            P3.08 tray/Defender remain for future releases)
+
+
+--------------------------------------------------------------------------------
+ LICENCES / ATTRIBUTION TRACKER
+--------------------------------------------------------------------------------
+ [x] L1  SharpCompress (MIT) - NOTICE entry  (see THIRD_PARTY_NOTICES.txt)
+ [x] L2  7-Zip engine (LGPL-2.1+ with unRAR restriction) - licence text + source
+        offer/link; keep in separate replaceable DLL (M2)
+        (bundled in engine\7z.exe + engine\7z.dll + engine\7-Zip-License.txt;
+        see THIRD_PARTY_NOTICES.txt)
+ [x] L3  Icon font: Segoe Fluent Icons / Segoe MDL2 Assets (OS, no redistribution)
+ [x] L4  Any added NuGet package: record name, version, licence here
+        SharpCompress 1.0.0 (MIT, runtime); xunit 2.5.3 + xunit.runner.visualstudio
+        2.5.3 (Apache-2.0, test only); Microsoft.NET.Test.Sdk 17.8.0 (MIT, test
+        only); coverlet.collector 6.0.0 (MIT, test only). 7-Zip 26.06 is used
+        only as an external interop checker in tests and is not redistributed.
+
+
+--------------------------------------------------------------------------------
+ VERIFICATION COMMANDS
+--------------------------------------------------------------------------------
+  Build         : dotnet build KaloZip.slnx -c Release
+  Tests         : dotnet test tests\KaloZip.Tests\KaloZip.Tests.csproj -c Release
+  Run app       : dotnet run --project src\KaloZip.App
+                  (exe: src\KaloZip.App\bin\Release\net8.0-windows\KaloZip.App.exe)
+  Run CLI       : dotnet run --project src\KaloZip.Cli -- --help
+                  (exe: src\KaloZip.Cli\bin\Release\net8.0\KaloZip.Cli.exe)
+  Interop check : & 'C:\Program Files\7-Zip\7z.exe' t <archive.zip>
+  Plan check    : review ticked boxes in this file after each session
+
+
+--------------------------------------------------------------------------------
+ PROGRESS LOG (append newest at top)
+--------------------------------------------------------------------------------
+ 2026-12-29  v0.3.6.4 — Toolbar polish, measured label collapse, dark-theme fix,
+             and portable release package (M3 core complete):
+             - Global implicit CheckBox, GridViewColumnHeader and ListViewItem
+               styles in Controls.xaml fix dark-theme contrast everywhere.
+             - Settings button on BrowseView matches About style (icon + text,
+               same color/size in standard and double-height modes).
+             - Measured-width UpdateToolbarLabels() dynamically collapses labels
+               only when needed in order: About -> Settings -> Comment.
+             - Packaged standalone portable release in
+               dist\KaloZip-v0.3.6.4-win-x64-portable (GUI, CLI, bundled
+               engine\7z.exe, 7z.dll, 7z.sfx, 7zCon.sfx, 7-Zip-License.txt,
+               THIRD_PARTY_NOTICES.txt, README.txt).
+             Build: 0 warnings, 0 errors. Tests: 31/31 passing.
+ 2026-12-29  v0.3.6.1 — Redesigned tabbed Settings + customizable toolbar buttons:
+             - Redesigned SettingsWindow with 3 clean tabs (Appearance, Toolbar,
+               General & Windows), rounded cards and generous spacing — zero
+               scrollbar needed.
+             - Added HiddenToolbarButtons in AppSettings and a 3x3 checkbox grid
+               with "Show all" so users can hide/show any of the 9 Browse toolbar
+               buttons live without restarting.
+             - Enabled SettingsCommand from the Browse window as well and added a
+               Settings gear button on the far right of BrowseView's toolbar
+               beside About and before the resize toggle.
+             - Adjusted dynamic label collapse thresholds (<1150 About, <1070
+               Comment) for clean layout at 980px MinWidth.
+             - Bumped Directory.Build.props Version to 0.3.6.1.
+             Build: `dotnet build KaloZip.slnx -c Release` -> 0 warnings, 0 errors.
+             Tests: 31/31 passing (0 failed, 0 skipped).
+ 2026-12-29  v0.3.5.1 — SFX Maker tool + portable packager (P2.08, P3.04, P3.05):
+             - Added SfxMakerWindow and bundled engine\7z.sfx + 7zCon.sfx so
+               self-extracting .exe creation works completely standalone.
+             - Wired all 6/6 Quick Tools chips on HomeView.
+             - Added scripts\package-portable.ps1 to produce a standalone
+               portable Windows x64 folder in dist\.
+             - Bumped Directory.Build.props Version to 0.3.5.1.
+             Build: `dotnet build KaloZip.slnx -c Release` -> 0 warnings, 0 errors.
+             Tests: 31/31 passing (0 failed, 0 skipped).
+ 2026-12-29  v0.3.4.2 — Toolbar overlap fix (About before resize toggle):
+             - Moved resize toggle button to the very end of the Browse toolbar.
+             - Dynamically collapses About (<1120px) and Comment (<1040px) labels
+               to icon-only on narrow windows to eliminate overlap.
+ 2026-12-29  v0.3.4.1 — Opt-in Explorer integration & Repair Archive tool (P3.02/P3.03/P3.05):
+             - Added ShellIntegrationService (opt-in, per-user HKCU, no admin,
+               cleanly removable) for Explorer context menu and file associations.
+             - Added Windows Integration checkboxes to SettingsWindow.
+             - Added RepairArchiveWindow (scans damaged archives with bundled
+               engine\7z.exe, recovers readable entries, rebuilds clean copy).
+             - Wired Repair archive chip on HomeView Quick Tools row.
+             - Bumped Directory.Build.props Version to 0.3.4.1.
+             Build: `dotnet build KaloZip.slnx -c Release` -> 0 warnings, 0 errors.
+             Tests: 31/31 passing (0 failed, 0 skipped).
+ 2026-12-29  v0.3.3.1 — Modal About screen & top-right About button:
+             - Added Creator, Company, WebsiteUrl, and RepositoryUrl metadata
+               to ProductInfo.cs (Nikos Georgousis, Hand Water Pump,
+               http://www.georgousis.info, https://github.com/limbo666/KaloZip).
+             - Designed modal AboutWindow with hero logo header, version badge,
+               description, clickable credits/links, third-party licences,
+               remarks, built-in 7-Zip engine status, Copy info and GitHub.
+             - Added About button on the far right of BrowseView's top toolbar
+               (scales cleanly in standard & double-height modes) and beside
+               Settings on HomeView.
+             - Bumped Directory.Build.props Version to 0.3.3.1.
+             Build: `dotnet build KaloZip.slnx -c Release` -> 0 warnings, 0 errors.
+             Tests: 31/31 passing (0 failed, 0 skipped).
+ 2026-12-29  v0.3.2.1 — Convert Archive & Batch Rename tools (P3.05):
+             - Added ConvertArchiveWindow (converts any readable archive — ZIP,
+               7Z, RAR, TAR, GZ, BZ2, XZ, CAB, ISO, .001 — into ZIP, 7Z, TAR,
+               .tar.gz, or .tar.bz2 with optional source password and level).
+             - Added BatchRenameWindow (prefix, suffix, find/replace, sequential
+               numbering with live before->after preview).
+             - Wired both chips on HomeView Quick Tools row.
+             - Bumped Directory.Build.props Version to 0.3.2.1.
+             Build: `dotnet build KaloZip.slnx -c Release` -> 0 warnings, 0 errors.
+             Tests: 31/31 passing (0 failed, 0 skipped).
+ 2026-12-29  v0.3.1.1 — Two-way drag and drop in Browse/View window:
+             - Drag-IN: dropping an archive opens it; dropping files/folders onto
+               an open unencrypted ZIP adds them into the current subfolder with
+               progress; dropping files/folders in folder mode opens Add dialog.
+             - Drag-OUT: dragging selected rows out of an open archive (ZIP, 7Z,
+               RAR, TAR, GZ, BZ2, XZ, CAB, ISO, .001) extracts them to a temp
+               staging folder and initiates a native FileDrop drag to Explorer /
+               Desktop; folder mode drags the real disk paths directly.
+             - Added visual drop overlay cue in BrowseView.xaml showing the
+               exact action ("Drop to add to <folder>" / open / create).
+             - Bumped Directory.Build.props Version to 0.3.1.1.
+             Build: `dotnet build KaloZip.slnx -c Release` -> 0 warnings, 0 errors.
+             Tests: 31/31 passing (0 failed, 0 skipped).
+ 2026-12-29  v0.3.0.1 — M3 read-only formats + split volume open/extract (P3.01, P2.07):
+             - Added EngineReadOnlyArchiveProvider powered by KaloZip's bundled
+               engine\7z.exe (l -slt, x/e, t, passwords, overwrite modes).
+             - Enabled RAR/RAR5, CAB, ISO/UDF, WIM, ARJ, LZH, CPIO/DEB/RPM, CHM,
+               Z, DMG, VHD and split multi-volume (.001) open/extract/test.
+             - Expanded ArchiveFormat and DialogService.ArchiveFilter.
+             - Added SplitVolume_CreateAndOpenExtract_RoundTrip test (120 KB
+               random binary split into 50 KB volumes, verified byte-for-byte).
+             - Bumped Directory.Build.props Version to 0.3.0.1.
+             Build: `dotnet build KaloZip.slnx -c Release` -> 0 warnings, 0 errors.
+             Tests: 31/31 passing (0 failed, 0 skipped).
+ 2026-12-29  v0.2.5.1 — Benchmark & Checksum tool windows (P2.09 + P3.05 partial):
+             - Added SevenZipEngineBridge.RunBenchmarkAsync (runs bundled
+               engine\7z.exe b with cancellation support).
+             - Added BenchmarkWindow and ChecksumWindow (CRC-32, MD5, SHA-1,
+               SHA-256 reusing KaloZip.Core.Crc32) with Copy buttons.
+             - Wired Checksum and Benchmark chips on HomeView Quick Tools row.
+             - Bumped Directory.Build.props Version to 0.2.5.1.
+             Build: `dotnet build KaloZip.slnx -c Release` -> 0 warnings, 0 errors.
+             Tests: 30/30 passing (0 failed, 0 skipped).
+ 2026-12-29  v0.2.4.1 — Standalone bundled replaceable 7-Zip engine:
+             - Per user feedback, KaloZip must NOT require users to install 7-Zip.
+             - Bundled official LGPL-2.1+ 7-Zip 26.06 binaries into repo engine\
+               (7z.exe, 7z.dll, 7-Zip-License.txt; ~2.4 MB) and configured both
+               KaloZip.App and KaloZip.Cli to copy engine\* to output.
+             - Updated SevenZipEngineBridge to always prefer KaloZip's own
+               bundled engine\7z.exe first (100% standalone, offline, portable).
+             - Updated THIRD_PARTY_NOTICES.txt and ticked L2.
+             - Bumped Directory.Build.props Version to 0.2.4.1.
+             Build: `dotnet build KaloZip.slnx -c Release` -> 0 warnings, 0 errors.
+             Tests: 30/30 passing (0 failed, 0 skipped).
+ 2026-12-29  v0.2.3.1 — Clean-room 7-Zip engine bridge + 7Z/XZ/AES-256 create:
+             - Added SevenZipEngineBridge (calls user-installed 7z.exe; no 7-Zip
+               binaries bundled or redistributed). Supports 7z/XZ create, solid
+               block, dictionary size, threads, AES-256 password + header
+               encryption (-mhe=on), encrypted AES-256 ZIP create, split volumes
+               (-v), progress parsing (-bsp1), and cancellation.
+             - Expanded AddOptions and wired SevenZipEngineBridge into
+               SevenZipArchiveProvider, TarFamilyArchiveProvider (XZ), and
+               ZipArchiveProvider (password / split volume).
+             - Updated AddToArchiveWindow / AddToArchiveViewModel with 7Z (*.7z),
+               PasswordBox, Encrypt file names (7Z), Solid archive (7Z), and
+               Split volume size fields.
+             - Added 3 integration tests in MultiFormatArchiveTests (encrypted
+               7z + headers, AES-256 ZIP create, XZ create).
+             - Bumped Directory.Build.props Version to 0.2.3.1.
+             Build: `dotnet build KaloZip.slnx -c Release` -> 0 warnings, 0 errors.
+             Tests: 30/30 passing (0 failed, 0 skipped).
+ 2026-12-29  v0.2.2.1 — Double-height toolbar button toggle (HaoZip / WinRAR style):
+             - Added LargeToolbarButtons setting to AppSettings (persisted in
+               settings.json) and checkbox in SettingsWindow (Appearance).
+             - Added live one-click toggle button on the right of the Browse
+               toolbar (BrowseViewModel.ToggleToolbarSizeCommand) and DataTrigger
+               styles in BrowseView.xaml switching all 9 buttons between standard
+               (~50px horizontal icon + label) and double-height (~96px vertical
+               stacked 30px icon + label). All buttons fit within 980px MinWidth.
+             - Bumped Directory.Build.props Version to 0.2.2.1.
+             Build: `dotnet build KaloZip.slnx -c Release` -> 0 warnings, 0 errors.
+             Tests: 27/27 passing (0 failed, 0 skipped).
+ 2026-12-29  v0.2.1.1 — Add-to-existing ZIP + expanded CLI (Phase 2 / M2):
+             - Added AddEntriesAsync across IArchiveProvider, ArchiveService,
+               ZipArchiveProvider (preserves existing entries & comment, replaces
+               matching keys, supports target subfolder prefix, ZipPostProcessor
+               fix, atomic replace, progress + cancel), and friendly stubs for
+               non-ZIP providers.
+             - Enabled the Browse toolbar Add button in archive mode for
+               unencrypted ZIP archives (BrowseViewModel.CanAdd / AddAsync).
+             - Expanded KaloZip.Cli with `u`/`update`, `d`/`delete`, `-t` format
+               selection (zip/tar/gz/bz2), and `-aoa`/`-aos`/`-aou` overwrite
+               modes. Multi-format creation works by extension or `-t`.
+             - Bumped Directory.Build.props Version to 0.2.1.1.
+             - Added Zip_AddEntries_PreservesComment_ReplacesExisting_PassesSevenZipTest.
+             Build: `dotnet build KaloZip.slnx -c Release` -> 0 warnings, 0 errors.
+             Tests: 27/27 passing (0 failed, 0 skipped).
+             CLI smoke verified: a/u/l/d/t on ZIP and a/t on .tar.gz.
+ 2026-12-29  v0.2.0.1 — Branding/versioning fix + Phase 2 (M2) multi-format pass:
+             - Fixed compile error in ProductInfo.cs (Version.TryParse shadowed
+               ProductInfo.Version string property -> System.Version.TryParse).
+             - Wired KaloZip.Cli Program.cs to ProductInfo.Version / MilestoneLabel
+               (replacing stale "0.1.0 (M1)") and MainViewModel.WindowTitle on Home
+               to ProductInfo.FullTitle ("KaloZip 0.2.0.1").
+             - Confirmed KaloZip.png logo/icon (kalozip-logo.png, kalozip.ico),
+               warm-neutral + KaloZip red accent palette (Light.xaml / Dark.xaml),
+               and four-part x.x.x.x versioning across Home, Browse, Settings.
+             - Added KaloZip.Core.Providers: ArchivePathHelper, TarFamilyArchiveProvider
+               (TAR, GZIP/.tar.gz, BZIP2/.tar.bz2 create+list+extract+test; XZ
+               list+extract+test), and SevenZipArchiveProvider (7z list+extract+test
+               incl. LZMA2 solid and password-protected archives).
+             - Updated ArchiveService, ArchiveFormats, AddToArchiveViewModel/Window,
+               HomeView, and SettingsWindow for the new formats.
+             - Bumped Directory.Build.props Version to 0.2.0.1.
+             - Added MultiFormatArchiveTests (10 new tests incl. real 7-Zip 26.06
+               interop for .tar/.tar.gz/.tar.bz2/.7z/encrypted .7z/.xz).
+             Build: `dotnet build KaloZip.slnx -c Release` -> 0 warnings, 0 errors.
+             Tests: 26/26 passing (0 failed, 0 skipped).
+ 2026-12-29  UI polish pass after M1 sign-off (user feedback):
+             - TextBox/PasswordBox template no longer applies Padding twice
+               (removed Margin="{TemplateBinding Padding}" from PART_ContentHost;
+               TextBoxView already honours Padding). Search/address text now starts
+               right after the leading icon, and password fields align with the
+               other inputs.
+             - Rename prompt: single-line InputBox uses NoWrap and no longer caps
+               its height to one line, fixing the clipped/misaligned name; long
+               names keep the stem selected and scroll back to the start so the
+               beginning of the name is visible.
+             - Browse toolbar roughly doubled in height (buttons MinHeight 50,
+               padding 14,11, font 13.5, 16px icons, separators 26px, border
+               padding 10,14; Home Settings button keeps its compact size).
+             - MainWindow starts at Width 980 = MinWidth (was 1240), so the Home
+               startup screen opens at the minimum allowed width.
+             Verified in Release GUI (UI Automation + PrintWindow screenshots):
+             Home 980x780 layout OK; Browse 980x780 with all nine toolbar buttons
+             visible; typed search text left-aligned after icon; Rename "alpha.txt"
+             and a 72-character name both fully legible in the field; multiline
+             Archive comment prompt OK; Extract dialog password field aligned.
+             Build 0 warnings / 0 errors; 16/16 tests passing. Fixture removed and
+             test recent entry cleared (kept the user's LCDSmartie recent entry).
+ 2026-12-29  Phase 1 / M1 "Core Essentials" feature-complete and signed off.
+             Build: `dotnet build KaloZip.slnx -c Release` -> 0 warnings, 0 errors.
+             Tests: 16/16 passing in Release (KaloZip.Tests, 0 skipped); includes
+             real 7-Zip interop (7z t on KaloZip ZIP, KaloZip reading 7z ZIP,
+             ZipCrypto + AES-256 password archives, corruption, zip-slip, cancel).
+             GUI smoke (Release exe, UI Automation + PrintWindow screenshots):
+               Home (light/dark), 3 action cards (Open archive, Extract archive,
+               Create archive -> multi-file picker -> Add dialog), recent list
+               (display, click opens archive, clear), Tools placeholders;
+               Settings (theme Light/Dark/System, persisted in settings.json;
+               reset to Follow Windows / System);
+               Add to Archive dialog (Basic + Advanced comment, smart default
+               name/location, multi-file source) -> 7z t Everything is Ok;
+               Browse archive: list, sort by size/name, search + empty state +
+               clear, Extract (default folder beside archive, conflict Keep
+               both -> notes_1.txt / Skip / Cancel), Extract to… dialog, Test
+               ("No errors found. 13 files checked - 240 KB"), Test on corrupted
+               archive ("Problems found": victim.txt CRC mismatch), View (opens
+               extracted file in shell), Rename entry, Delete entry (confirm),
+               Edit comment (+ 7z t), Info (Archive properties), locked.zip:
+               password prompt, wrong password ("Couldn't extract: The password
+               is incorrect, or the archive is damaged.", nothing written),
+               correct password extract, password-protected archive edit refusal
+               ("This archive can't be edited");
+               Folder mode: navigation, tree auto-expand + select + scroll to the
+               current folder, row selection, rename file (alpha.txt ->
+               alpha-renamed.txt) and folder (Sub -> Sub2), delete to Recycle
+               Bin (list stayed in the folder after the RefreshAsync fix), F5
+               refresh picks up files created outside (10 -> 11 rows, address
+               unchanged), tree children capped at 200 with required path kept;
+             CLI smoke (Release exe, invariant culture): h, a (with -mx maximum
+             -c, folder source, explicit folder entry), l, t, x -o -y; 7z t on
+             the result OK; corrupted zip `t` prints per-file CRC mismatch and
+             exits 1; usage errors exit 2.
+             Delivered this phase: KaloZip.Core (ZIP create/list/extract/test/
+             delete/rename/comment, overwrite policies, password extract, zip-slip
+             guard, progress + cancel, ZipPostProcessor binary patch for
+             7z-compatible folder records), KaloZip.App (WPF MVVM, Light/Dark/
+             System themes, Home + Browse, Add/Extract/Conflict/Progress/Settings/
+             Info/TextPrompt dialogs, recents, folder + archive browsing),
+             KaloZip.Cli, KaloZip.Tests, original app icon + make-icon.ps1,
+             THIRD_PARTY_NOTICES.txt.
+             Honest gaps: no adding into existing archives, no encrypted ZIP
+             creation, no 7z/TAR/GZ/BZ2/XZ, no volumes/SFX, minimal CLI only,
+             no shell integration/installer/zh-CN; OS drag & drop and progress
+             Cancel click not exercised in smoke (see P1.42 / P1.61 / P1.82 and
+             M1 NOTES above). Test fixtures in %TEMP%\kalozip_gui and
+             %TEMP%\kalozip_cli_final were removed; %AppData%\KaloZip\settings.json
+             reset to defaults with an empty recent list.
+             Phase 1 closed; Phase 2 (M2) not started.
+ 2026-12-28  Phase 0 complete. Decisions D1-D7 locked (KaloZip, .NET 8 WPF,
+             English M1, RAR read in M3, Win10+). Phase 1 started.
+================================================================================

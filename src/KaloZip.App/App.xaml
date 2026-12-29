@@ -1,0 +1,26 @@
+﻿<Application x:Class="KaloZip.App.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:infra="clr-namespace:KaloZip.App.Infrastructure"
+             xmlns:vm="clr-namespace:KaloZip.App.ViewModels"
+             xmlns:views="clr-namespace:KaloZip.App.Views">
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <!-- Index 0 is the palette (Light.xaml); ThemeService swaps it for Dark.xaml at runtime. -->
+                <ResourceDictionary Source="Themes/Light.xaml"/>
+                <ResourceDictionary Source="Themes/Controls.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+
+            <infra:BoolToVisibilityConverter x:Key="BoolToVisibilityConverter"/>
+            <infra:NullToVisibilityConverter x:Key="NullToVisibilityConverter"/>
+
+            <DataTemplate DataType="{x:Type vm:HomeViewModel}">
+                <views:HomeView/>
+            </DataTemplate>
+            <DataTemplate DataType="{x:Type vm:BrowseViewModel}">
+                <views:BrowseView/>
+            </DataTemplate>
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>

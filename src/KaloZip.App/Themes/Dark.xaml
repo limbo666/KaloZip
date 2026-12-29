@@ -1,0 +1,33 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!--
+        KaloZip dark palette: warm charcoal surfaces with a red undertone. AccentBrush (#C62F2F) is the filled
+        brand red and keeps white button text at 4.5:1 or better (hover/pressed included); AccentForegroundBrush
+        (#FF7B72) is the brighter red used for accent text and icons on dark surfaces. Danger is rose, not brand red.
+    -->
+    <SolidColorBrush x:Key="WindowBackgroundBrush" Color="#171213"/>
+    <SolidColorBrush x:Key="SurfaceBrush" Color="#201A1B"/>
+    <SolidColorBrush x:Key="SurfaceAltBrush" Color="#272021"/>
+    <SolidColorBrush x:Key="SurfaceHoverBrush" Color="#302728"/>
+    <SolidColorBrush x:Key="SurfacePressedBrush" Color="#3B3031"/>
+    <SolidColorBrush x:Key="BorderBrush" Color="#342B2C"/>
+    <SolidColorBrush x:Key="BorderStrongBrush" Color="#473B3D"/>
+    <SolidColorBrush x:Key="TextPrimaryBrush" Color="#F6EEEE"/>
+    <SolidColorBrush x:Key="TextSecondaryBrush" Color="#C3B5B3"/>
+    <SolidColorBrush x:Key="TextMutedBrush" Color="#918381"/>
+    <SolidColorBrush x:Key="AccentBrush" Color="#C62F2F"/>
+    <SolidColorBrush x:Key="AccentForegroundBrush" Color="#FF7B72"/>
+    <SolidColorBrush x:Key="AccentHoverBrush" Color="#D63A3A"/>
+    <SolidColorBrush x:Key="AccentPressedBrush" Color="#AE2424"/>
+    <SolidColorBrush x:Key="AccentSoftBrush" Color="#3A1D1E"/>
+    <SolidColorBrush x:Key="AccentTextBrush" Color="#FFFFFF"/>
+    <SolidColorBrush x:Key="DangerBrush" Color="#FB7185"/>
+    <SolidColorBrush x:Key="DangerSoftBrush" Color="#3A2026"/>
+    <SolidColorBrush x:Key="WarningBrush" Color="#F0A84B"/>
+    <SolidColorBrush x:Key="SuccessBrush" Color="#4CC38A"/>
+    <SolidColorBrush x:Key="SelectionBrush" Color="#3E2224"/>
+    <SolidColorBrush x:Key="ScrollThumbBrush" Color="#4A3E40"/>
+    <SolidColorBrush x:Key="ScrollThumbHoverBrush" Color="#66565A"/>
+    <SolidColorBrush x:Key="BadgeBrush" Color="#2E2526"/>
+    <SolidColorBrush x:Key="TrackBrush" Color="#352B2C"/>
+</ResourceDictionary>

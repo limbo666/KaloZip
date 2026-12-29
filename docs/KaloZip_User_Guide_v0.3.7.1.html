@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>KaloZip User Guide — Valid for v0.3.7.1</title>
+<style>
+  @page {
+    size: A4;
+    margin: 18mm 16mm 20mm 16mm;
+    @bottom-left {
+      content: "KaloZip User Guide — Valid for version 0.3.7.1";
+      font-family: "Segoe UI", Arial, sans-serif;
+      font-size: 8.5pt;
+      color: #827674;
+    }
+    @bottom-right {
+      content: "Page " counter(page) " of " counter(pages);
+      font-family: "Segoe UI", Arial, sans-serif;
+      font-size: 8.5pt;
+      color: #827674;
+    }
+  }
+  @page :first {
+    margin: 0;
+    @bottom-left { content: none; }
+    @bottom-right { content: none; }
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: "Segoe UI", -apple-system, Arial, sans-serif;
+    color: #261E1D;
+    background: #FFFFFF;
+    margin: 0;
+    font-size: 9.8pt;
+    line-height: 1.5;
+  }
+  .cover {
+    width: 210mm;
+    height: 297mm;
+    background: linear-gradient(155deg, #1E1617 0%, #2B1A1B 58%, #6D0C0E 100%);
+    color: #FFFFFF;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 36mm 24mm 26mm 24mm;
+    page-break-after: always;
+  }
+  .cover-logo {
+    width: 96px;
+    height: 96px;
+    border-radius: 22px;
+    box-shadow: 0 12px 32px rgba(0,0,0,0.45);
+    margin-bottom: 18px;
+  }
+  .cover h1 {
+    font-size: 46pt;
+    margin: 0 0 8px 0;
+    letter-spacing: -1px;
+    font-weight: 700;
+  }
+  .cover .subtitle {
+    font-size: 16pt;
+    color: #F2DCDC;
+    margin: 0 0 24px 0;
+    font-weight: 400;
+    max-width: 145mm;
+  }
+  .validity-pill {
+    display: inline-block;
+    background: #CC0A0A;
+    color: #FFFFFF;
+    font-weight: 600;
+    font-size: 10.5pt;
+    padding: 8px 18px;
+    border-radius: 999px;
+    letter-spacing: 0.3px;
+    border: 1px solid rgba(255,255,255,0.25);
+  }
+  .cover-meta {
+    border-top: 1px solid rgba(255,255,255,0.2);
+    padding-top: 16px;
+    font-size: 9.8pt;
+    color: #E8D5D5;
+    display: flex;
+    justify-content: space-between;
+  }
+  .cover-meta strong { color: #FFFFFF; }
+  h2 {
+    color: #B30707;
+    font-size: 15.5pt;
+    border-bottom: 2px solid #F2DCDA;
+    padding-bottom: 5px;
+    margin: 22px 0 10px 0;
+    page-break-after: avoid;
+  }
+  h3 {
+    color: #261E1D;
+    font-size: 11.2pt;
+    margin: 14px 0 5px 0;
+    page-break-after: avoid;
+  }
+  p { margin: 0 0 8px 0; }
+  ul { margin: 4px 0 10px 18px; padding: 0; }
+  li { margin-bottom: 3px; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 8px 0 14px 0;
+    font-size: 9pt;
+    page-break-inside: avoid;
+  }
+  th {
+    background: #FAF3F2;
+    color: #960606;
+    text-align: left;
+    padding: 6px 8px;
+    border: 1px solid #EAE2E0;
+    font-weight: 600;
+  }
+  td {
+    padding: 6px 8px;
+    border: 1px solid #EAE2E0;
+    vertical-align: top;
+  }
+  tr:nth-child(even) td { background: #FCFAF9; }
+  .figure {
+    margin: 10px 0 14px 0;
+    text-align: center;
+    page-break-inside: avoid;
+  }
+  .figure img {
+    max-width: 100%;
+    max-height: 92mm;
+    border: 1px solid #D9CDCA;
+    border-radius: 8px;
+    box-shadow: 0 4px 14px rgba(38,30,29,0.08);
+  }
+  .caption {
+    font-size: 8.5pt;
+    color: #675C5A;
+    margin-top: 5px;
+    font-style: italic;
+  }
+  .callout {
+    background: #FCECE9;
+    border-left: 4px solid #CC0A0A;
+    padding: 10px 13px;
+    border-radius: 0 8px 8px 0;
+    margin: 10px 0 14px 0;
+    font-size: 9.2pt;
+    page-break-inside: avoid;
+  }
+  .badge {
+    display: inline-block;
+    background: #F4ECEB;
+    color: #261E1D;
+    border: 1px solid #E0D2D0;
+    border-radius: 5px;
+    padding: 1px 6px;
+    font-family: Consolas, monospace;
+    font-size: 8.4pt;
+    font-weight: 600;
+  }
+  pre {
+    background: #201A1B;
+    color: #F6EEEE;
+    padding: 11px 14px;
+    border-radius: 8px;
+    font-family: Consolas, "Cascadia Mono", monospace;
+    font-size: 8.4pt;
+    line-height: 1.45;
+    overflow-x: auto;
+    page-break-inside: avoid;
+  }
+  .page-break { page-break-before: always; }
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    page-break-inside: avoid;
+  }
+  .card {
+    background: #FAF7F6;
+    border: 1px solid #EAE2E0;
+    border-radius: 8px;
+    padding: 10px 12px;
+  }
+  .card h4 {
+    margin: 0 0 4px 0;
+    color: #B30707;
+    font-size: 10pt;
+  }
+  .card p { font-size: 8.8pt; margin: 0; color: #4A3F3E; }
+</style>
+</head>
+<body>
+
+<!-- ==================== COVER PAGE ==================== -->
+<div class="cover">
+  <div>
+    <img src="images/logo.png" class="cover-logo" alt="KaloZip Logo">
+    <h1>KaloZip</h1>
+    <p class="subtitle">Complete User Guide &amp; Reference Manual<br>Modern, Free &amp; Standalone Archive Manager for Windows</p>
+    <div class="validity-pill">Valid for version 0.3.7.1</div>
+  </div>
+  <div class="cover-meta">
+    <div>
+      <strong>Creator:</strong> Nikos Georgousis<br>
+      <strong>Software firm:</strong> Hand Water Pump
+    </div>
+    <div style="text-align:right;">
+      <strong>Website:</strong> http://www.georgousis.info<br>
+      <strong>Repository:</strong> https://github.com/limbo666/KaloZip
+    </div>
+  </div>
+</div>
+
+<!-- ==================== PAGE 2: INTRO & GETTING STARTED ==================== -->
+<h2>1. Welcome to KaloZip</h2>
+<p><strong>KaloZip</strong> is a fast, clean, and completely free compressed file handler for Windows 10/11 (64-bit). Inspired by classic utilities such as HaoZip, WinRAR and 7-Zip, it keeps everyday archiving effortless — with <strong>no nags, no ads, no bloatware, and no external 7-Zip installation required</strong>.</p>
+
+<div class="callout">
+  <strong>Document Validity:</strong> This guide is accurate and valid for <strong>KaloZip v0.3.7.1</strong> (M3 Core Complete, Windows x64 portable &amp; Release builds).
+</div>
+
+<h3>Standalone Architecture</h3>
+<p>KaloZip ships as a portable folder containing both the desktop GUI (<span class="badge">KaloZip.App.exe</span>) and the command-line tool (<span class="badge">KaloZip.Cli.exe</span>), alongside a separate, replaceable LGPL-2.1+ 7-Zip engine inside <span class="badge">engine\</span> (<span class="badge">7z.exe</span>, <span class="badge">7z.dll</span>, <span class="badge">7z.sfx</span>, <span class="badge">7zCon.sfx</span>).</p>
+
+<h3>Launching KaloZip</h3>
+<ul>
+  <li><strong>No arguments:</strong> Opens straight to the <strong>Home</strong> screen (drop zone, Open / Extract / Create cards, recent archives, and all 6 Quick Tools).</li>
+  <li><strong>Double-clicking an archive / "Open with KaloZip":</strong> Opens <em>directly</em> into the Browse window with zero Home-screen flash.</li>
+  <li><strong>"Extract to… (KaloZip)" in Explorer:</strong> Opens straight into the <strong>Extract</strong> dialog for that archive.</li>
+</ul>
+
+<h2>2. The Browse / Archive Window &amp; Toolbar</h2>
+<p>The Browse window is your main workspace. It displays the customizable top toolbar, navigation/address/search bar, the left <strong>FOLDERS</strong> tree pane, the sortable details list, the optional <strong>COMMENT</strong> pane, and the status bar with version and format badges.</p>
+
+<div class="figure">
+  <img src="images/browse_standard.png" alt="KaloZip Browse window with standard toolbar">
+  <div class="caption">Figure 1 — Browse window in standard toolbar mode opening a RAR archive (dynamic label collapsing prevents overlap).</div>
+</div>
+
+<div class="figure">
+  <img src="images/browse_large.png" alt="KaloZip Browse window with double-height toolbar">
+  <div class="caption">Figure 2 — Double-height HaoZip / WinRAR style toolbar mode with matched red Settings and About buttons.</div>
+</div>
+
+<!-- ==================== PAGE 3: TOOLBAR & MENU ITEMS ==================== -->
+<div class="page-break"></div>
+<h2>3. Toolbar Buttons &amp; Context Menu Explained</h2>
+<p>Every action button on the top toolbar can be hidden or shown individually in <strong>Settings → Toolbar</strong>. When the window becomes narrow, KaloZip automatically measures real button widths and collapses lower-priority labels to icon-only in order: <em>About → Settings → Comment</em>.</p>
+
+<table>
+  <tr><th style="width:19%;">Button</th><th style="width:15%;">Shortcut</th><th>What It Does</th></tr>
+  <tr><td><strong>Add</strong></td><td><span class="badge">Alt+A</span></td><td>Inside an unencrypted <strong>ZIP</strong>, picks files to add into the current subfolder. In folder mode, opens <strong>Add to Archive</strong> for the selected items.</td></tr>
+  <tr><td><strong>Extract</strong></td><td><span class="badge">Alt+E</span></td><td>One-click extract to a folder named after the archive, placed right beside it.</td></tr>
+  <tr><td><strong>Extract to…</strong></td><td>—</td><td>Opens the <strong>Extract</strong> dialog to choose destination, overwrite policy, optional subfolder, paths and password.</td></tr>
+  <tr><td><strong>Test</strong></td><td><span class="badge">Alt+T</span></td><td>Verifies integrity (CRC/decompression) of every file inside the archive and reports any errors.</td></tr>
+  <tr><td><strong>View</strong></td><td><span class="badge">Alt+V</span></td><td>Extracts the selected file to a temporary folder and opens it with its default Windows application.</td></tr>
+  <tr><td><strong>Rename</strong></td><td><span class="badge">F2</span></td><td>Renames the selected entry inside a ZIP archive (or file/folder in disk browse mode).</td></tr>
+  <tr><td><strong>Delete</strong></td><td><span class="badge">Del</span></td><td>Deletes selected entries from a ZIP archive (with confirmation) or sends disk items to the Recycle Bin.</td></tr>
+  <tr><td><strong>Info</strong></td><td><span class="badge">Alt+Enter</span></td><td>Shows archive properties: format, file/folder counts, uncompressed/packed sizes, ratio, encryption, and comment.</td></tr>
+  <tr><td><strong>Comment</strong></td><td>—</td><td>Toggles visibility of the bottom archive comment pane (read/edit ZIP comments).</td></tr>
+  <tr><td><strong>Settings</strong></td><td>—</td><td>Opens the 3-tab Settings dialog (Appearance, Toolbar customization, General &amp; Windows integration).</td></tr>
+  <tr><td><strong>About</strong></td><td>—</td><td>Opens the modal About dialog with version, creator, repository link, licences, and engine status.</td></tr>
+  <tr><td><strong>Size Toggle (↗ / ↙)</strong></td><td>—</td><td>Always positioned last on the far right. Switches live between standard and double-height toolbar buttons.</td></tr>
+</table>
+
+<h3>Right-Click Context Menu (Details List)</h3>
+<p>Right-clicking any row inside the details list provides quick access to: <strong>Open</strong> (<span class="badge">Enter</span>), <strong>Extract</strong>, <strong>Extract to…</strong>, <strong>View</strong>, <strong>Add to archive…</strong> (folder mode), <strong>Rename</strong>, <strong>Delete</strong>, <strong>Test</strong>, <strong>Create SFX…</strong> (enabled for <code>.7z</code> archives), <strong>Edit comment…</strong>, and <strong>Properties</strong>.</p>
+
+<h2>4. Two-Way Drag &amp; Drop</h2>
+<p>KaloZip supports natural drag and drop across <strong>both</strong> the details list and the left <strong>FOLDERS</strong> tree pane:</p>
+
+<div class="two-col">
+  <div class="card">
+    <h4>Drag-IN to Add / Open</h4>
+    <p>Drop any single archive onto KaloZip to open it. Drop files or folders onto an open unencrypted ZIP list to add them into the current folder — or drop directly onto a specific folder node (e.g. <strong>docs</strong>) in the left tree to place them straight inside it.</p>
+  </div>
+  <div class="card">
+    <h4>Drag-OUT to Extract</h4>
+    <p>Drag selected files or folders from the details list — or drag a folder node / root archive from the left <strong>FOLDERS</strong> tree — onto your Desktop or any Explorer window. KaloZip stages the extracted files and hands them natively to Windows.</p>
+  </div>
+</div>
+
+<!-- ==================== PAGE 4: CREATE & EXTRACT ==================== -->
+<div class="page-break"></div>
+<h2>5. Creating &amp; Extracting Archives</h2>
+
+<h3>Creating Archives (Add to Archive Dialog)</h3>
+<ul>
+  <li><strong>Basic tab:</strong> Choose archive name, destination folder, format (<strong>ZIP</strong>, <strong>7Z</strong>, <strong>TAR</strong>, <strong>GZIP .tar.gz</strong>, <strong>BZIP2 .tar.bz2</strong>), and compression preset (<em>Store</em>, <em>Fast</em>, <em>Normal</em>, <em>Maximum</em>).</li>
+  <li><strong>Advanced tab:</strong> Set an optional <strong>AES-256 password</strong> (for ZIP &amp; 7Z), toggle <strong>Encrypt file names</strong> (7Z <code>-mhe=on</code>), toggle <strong>Solid archive</strong> (7Z), specify a <strong>Split volume</strong> size (e.g. <code>10m</code>, <code>100m</code>, <code>700m</code>), and add a ZIP archive comment.</li>
+</ul>
+
+<h3>Extracting Archives (Extract Dialog)</h3>
+<div class="figure">
+  <img src="images/extract_dialog.png" alt="KaloZip Extract dialog">
+  <div class="caption">Figure 3 — Extract dialog with overwrite policy selector, folder path preservation, and KaloZip red checkboxes.</div>
+</div>
+
+<ul>
+  <li><strong>Create a folder named '&lt;archive&gt;':</strong> Automatically extracts into a dedicated subfolder named after the archive (non-destructive — toggling off restores your base destination).</li>
+  <li><strong>If a file exists:</strong> Choose <em>Ask for each file</em>, <em>Overwrite existing files</em>, <em>Skip existing files</em>, or <em>Keep both (auto-rename)</em>.</li>
+  <li><strong>Keep folder paths:</strong> Recreates the archive's internal subfolder hierarchy when checked; flattens all files into the target folder when unchecked.</li>
+  <li><strong>Password:</strong> Appears automatically for encrypted archives; kept for the current session only.</li>
+</ul>
+
+<h2>6. Built-In Quick Tools (Home Screen)</h2>
+<p>Click the <strong>Home</strong> icon (<span class="badge">&#x2302;</span>) left of the address bar at any time to access all six integrated utilities:</p>
+
+<table>
+  <tr><th style="width:22%;">Tool</th><th>Purpose</th></tr>
+  <tr><td><strong>Checksum</strong></td><td>Computes <strong>CRC-32</strong>, <strong>MD5</strong>, <strong>SHA-1</strong>, and <strong>SHA-256</strong> digests for any file in one streaming pass, with individual Copy buttons.</td></tr>
+  <tr><td><strong>Benchmark</strong></td><td>Runs KaloZip's bundled 7-Zip LZMA compression/decompression CPU benchmark with Stop and Copy result buttons.</td></tr>
+  <tr><td><strong>Convert Archive</strong></td><td>Converts any readable archive (including RAR, 7Z, ISO, CAB, `.001`) into ZIP, 7Z, TAR, `.tar.gz`, or `.tar.bz2`.</td></tr>
+  <tr><td><strong>Batch Rename</strong></td><td>Renames multiple files in a folder using prefix, suffix (before extension), find &amp; replace, and sequential numbering (`_001`, `_002`…) with a live before → after preview.</td></tr>
+  <tr><td><strong>Repair Archive</strong></td><td>Scans a damaged archive with the bundled recovery engine, extracts all readable files without altering the original, and rebuilds a clean copy.</td></tr>
+  <tr><td><strong>SFX Maker</strong></td><td>Concatenates a `.7z` archive with bundled `engine\7z.sfx` (GUI) or `engine\7zCon.sfx` (console) to produce a standalone self-extracting `.exe`. Also reachable via right-click <strong>Create SFX…</strong> inside Browse.</td></tr>
+</table>
+
+<!-- ==================== PAGE 5: SETTINGS, SHORTCUTS & CLI ==================== -->
+<div class="page-break"></div>
+<h2>7. Settings, Themes &amp; Windows Integration</h2>
+<p>The redesigned <strong>Settings</strong> window uses three compact tabs with zero scrolling needed and is accessible from both <strong>Home</strong> and <strong>Browse</strong>. All changes apply live when you click <strong>OK</strong>.</p>
+
+<div class="figure">
+  <img src="images/settings_dark.png" alt="KaloZip Settings dialog in Dark theme">
+  <div class="caption">Figure 4 — Tabbed Settings window in Dark theme (Toolbar tab shown).</div>
+</div>
+
+<ul>
+  <li><strong>Appearance:</strong> Select <em>Light</em>, <em>Dark</em>, or <em>Follow Windows</em> theme; toggle <strong>double-height toolbar buttons</strong>; set default compression level.</li>
+  <li><strong>Toolbar:</strong> Check or uncheck any of the 9 main toolbar buttons to declutter your top bar, or click <strong>Show all</strong> to restore everything instantly.</li>
+  <li><strong>General &amp; Windows:</strong> Toggle opening the folder after extracting, delete confirmations, clear the recent archives list, and enable opt-in per-user (<code>HKCU</code>, no admin required) Windows Explorer integration:
+    <ul>
+      <li><strong>Open with KaloZip</strong> &amp; <strong>Extract to… (KaloZip)</strong> — shown strictly on archive files (no clutter on folders or unrelated files).</li>
+      <li><strong>Archive file associations</strong> — double-click <code>.zip</code>, <code>.7z</code>, <code>.rar</code>, <code>.tar</code>, <code>.gz</code>, <code>.bz2</code>, <code>.xz</code>, <code>.cab</code>, <code>.iso</code>, <code>.001</code> to open directly in KaloZip.</li>
+    </ul>
+  </li>
+</ul>
+
+<h2>8. Keyboard Shortcuts &amp; Command Line</h2>
+<div class="two-col">
+  <div class="card">
+    <h4>Navigation &amp; View</h4>
+    <p><span class="badge">Alt+←</span> / <span class="badge">Backspace</span> Back &nbsp;·&nbsp; <span class="badge">Alt+→</span> Forward<br>
+       <span class="badge">Alt+↑</span> Up one folder &nbsp;·&nbsp; <span class="badge">Alt+Home</span> Home<br>
+       <span class="badge">Ctrl+F</span> Focus search &nbsp;·&nbsp; <span class="badge">F5</span> Refresh</p>
+  </div>
+  <div class="card">
+    <h4>Archive Actions</h4>
+    <p><span class="badge">Alt+A</span> Add &nbsp;·&nbsp; <span class="badge">Alt+E</span> Extract &nbsp;·&nbsp; <span class="badge">Alt+T</span> Test<br>
+       <span class="badge">Alt+V</span> View &nbsp;·&nbsp; <span class="badge">F2</span> Rename &nbsp;·&nbsp; <span class="badge">Del</span> Delete<br>
+       <span class="badge">Alt+Enter</span> Info / Properties</p>
+  </div>
+</div>
+
+<h3>CLI Reference (<span class="badge">KaloZip.Cli.exe</span>)</h3>
+<pre>kalozip a backup.tar.gz C:\Users\me\Documents      # Create (zip, tar, gz, bz2)
+kalozip u backup.zip notes.txt                     # Add/update files inside existing ZIP
+kalozip d backup.zip old.txt                       # Delete entries from existing ZIP
+kalozip l archive.7z                               # List contents
+kalozip t backup.zip                               # Test integrity
+kalozip x archive.7z -o D:\Restore -aoa            # Extract (-aoa all, -aos skip, -aou rename)</pre>
+
+<h2>9. Credits, Repository &amp; Licences</h2>
+<p><strong>Creator:</strong> Nikos Georgousis &nbsp;·&nbsp; <strong>Software firm:</strong> Hand Water Pump<br>
+<strong>Website:</strong> http://www.georgousis.info &nbsp;·&nbsp; <strong>GitHub:</strong> https://github.com/limbo666/KaloZip</p>
+<ul>
+  <li><strong>SharpCompress 1.0.0:</strong> MIT License (built-in ZIP, TAR, GZIP, BZIP2, XZ, and 7Z reading).</li>
+  <li><strong>7-Zip 26.06 Engine:</strong> GNU LGPL-2.1-or-later with unRAR restriction — shipped as separate, replaceable binaries inside <code>engine\</code> (full licence text in <code>engine\7-Zip-License.txt</code>).</li>
+  <li><strong>UI Icons:</strong> Segoe Fluent Icons / Segoe MDL2 Assets (provided by Windows; not redistributed).</li>
+</ul>
+
+</body>
+</html>

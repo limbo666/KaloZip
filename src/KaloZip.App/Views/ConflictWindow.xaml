@@ -1,0 +1,43 @@
+<Window x:Class="KaloZip.App.Views.ConflictWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="File already exists"
+        Icon="/Assets/kalozip.ico"
+        Width="480"
+        SizeToContent="Height"
+        ResizeMode="NoResize"
+        WindowStartupLocation="CenterOwner"
+        ShowInTaskbar="False"
+        Background="{DynamicResource WindowBackgroundBrush}"
+        Foreground="{DynamicResource TextPrimaryBrush}"
+        FontFamily="Segoe UI, Segoe UI Variable"
+        FontSize="13">
+    <Grid Margin="24,20,24,20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <StackPanel Grid.Row="0" Orientation="Horizontal">
+            <TextBlock Text="&#xE7BA;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="24"
+                       Foreground="{DynamicResource WarningBrush}" VerticalAlignment="Center" Margin="0,0,12,0"/>
+            <TextBlock x:Name="HeadlineText" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center"
+                       Foreground="{DynamicResource TextPrimaryBrush}" TextTrimming="CharacterEllipsis" MaxWidth="380"/>
+        </StackPanel>
+
+        <TextBlock x:Name="DetailText" Grid.Row="1" Margin="36,8,0,0" TextWrapping="Wrap"
+                   Foreground="{DynamicResource TextSecondaryBrush}" LineHeight="19"/>
+
+        <CheckBox x:Name="ApplyAllBox" Grid.Row="2" Margin="36,14,0,0" Content="Apply this choice to all remaining conflicts"
+                  Foreground="{DynamicResource TextPrimaryBrush}"/>
+
+        <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,20,0,0">
+            <Button Content="Replace" Style="{StaticResource PrimaryButtonStyle}" MinWidth="88" Click="OnReplace" IsDefault="True"/>
+            <Button Content="Keep both" Style="{StaticResource SecondaryButtonStyle}" MinWidth="88" Margin="8,0,0,0" Click="OnKeepBoth"/>
+            <Button Content="Skip" Style="{StaticResource SecondaryButtonStyle}" MinWidth="76" Margin="8,0,0,0" Click="OnSkip"/>
+            <Button Content="Cancel" Style="{StaticResource SecondaryButtonStyle}" MinWidth="76" Margin="8,0,0,0" IsCancel="True"/>
+        </StackPanel>
+    </Grid>
+</Window>

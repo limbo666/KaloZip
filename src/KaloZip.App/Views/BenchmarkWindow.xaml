@@ -1,0 +1,52 @@
+<Window x:Class="KaloZip.App.Views.BenchmarkWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Benchmark — KaloZip"
+        Icon="/Assets/kalozip.ico"
+        Width="680"
+        Height="520"
+        MinWidth="560"
+        MinHeight="380"
+        WindowStartupLocation="CenterOwner"
+        ShowInTaskbar="False"
+        Background="{DynamicResource WindowBackgroundBrush}"
+        Foreground="{DynamicResource TextPrimaryBrush}"
+        FontFamily="Segoe UI Variable Text, Segoe UI"
+        FontSize="13">
+    <Grid Margin="22,18,22,18">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <Grid Grid.Row="0" Margin="0,0,0,14">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <Rectangle Grid.Column="0" Width="38" Height="38" Style="{StaticResource KaloZipLogoStyle}" RadiusX="8" RadiusY="8" VerticalAlignment="Center"/>
+            <StackPanel Grid.Column="1" Margin="12,0,14,0" VerticalAlignment="Center">
+                <TextBlock Text="Compression Benchmark" FontSize="17" FontWeight="SemiBold"/>
+                <TextBlock x:Name="StatusText" Text="Measures LZMA compression and decompression speed using KaloZip's built-in engine."
+                           FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,2,0,0" TextWrapping="Wrap"/>
+            </StackPanel>
+            <Button x:Name="RunButton" Grid.Column="2" Content="Run benchmark" Style="{StaticResource PrimaryButtonStyle}"
+                    MinWidth="130" VerticalAlignment="Center" Click="OnRun"/>
+        </Grid>
+
+        <Border Grid.Row="1" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="10">
+            <TextBox x:Name="OutputBox" IsReadOnly="True" BorderThickness="0" Background="Transparent"
+                     Foreground="{DynamicResource TextPrimaryBrush}"
+                     FontFamily="Cascadia Mono, Consolas, Courier New" FontSize="12"
+                     VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" TextWrapping="Wrap"
+                     Text="Click 'Run benchmark' to measure your CPU's compression and decompression performance."/>
+        </Border>
+
+        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,14,0,0">
+            <Button Content="Copy result" Style="{StaticResource SecondaryButtonStyle}" MinWidth="104" Click="OnCopy"/>
+            <Button Content="Close" Style="{StaticResource SecondaryButtonStyle}" MinWidth="88" Margin="8,0,0,0" IsCancel="True"/>
+        </StackPanel>
+    </Grid>
+</Window>

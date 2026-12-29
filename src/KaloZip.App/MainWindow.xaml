@@ -1,0 +1,38 @@
+﻿<Window x:Class="KaloZip.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="{Binding WindowTitle}"
+        Icon="/Assets/kalozip.ico"
+        Width="980"
+        Height="780"
+        MinWidth="980"
+        MinHeight="560"
+        WindowStartupLocation="CenterScreen"
+        Background="{DynamicResource WindowBackgroundBrush}"
+        Foreground="{DynamicResource TextPrimaryBrush}"
+        FontFamily="Segoe UI Variable Text, Segoe UI"
+        FontSize="13"
+        UseLayoutRounding="True"
+        SnapsToDevicePixels="True"
+        TextOptions.TextFormattingMode="Display"
+        AllowDrop="True"
+        PreviewKeyDown="OnPreviewKeyDown"
+        DragOver="OnDragOver"
+        Drop="OnDrop">
+    <Window.InputBindings>
+        <KeyBinding Modifiers="Alt" Key="Left" Command="{Binding BackCommand}"/>
+        <KeyBinding Modifiers="Alt" Key="Right" Command="{Binding ForwardCommand}"/>
+        <KeyBinding Modifiers="Alt" Key="Up" Command="{Binding UpCommand}"/>
+        <KeyBinding Modifiers="Alt" Key="Home" Command="{Binding GoHomeCommand}"/>
+        <KeyBinding Key="F5" Command="{Binding RefreshCommand}"/>
+        <KeyBinding Modifiers="Alt" Key="A" Command="{Binding AddCommand}"/>
+        <KeyBinding Modifiers="Alt" Key="E" Command="{Binding ExtractCommand}"/>
+        <KeyBinding Modifiers="Alt" Key="T" Command="{Binding TestCommand}"/>
+        <KeyBinding Modifiers="Alt" Key="V" Command="{Binding ViewCommand}"/>
+        <KeyBinding Key="F2" Command="{Binding RenameCommand}"/>
+        <KeyBinding Modifiers="Alt" Key="Return" Command="{Binding InfoCommand}"/>
+        <KeyBinding Modifiers="Ctrl" Key="F" Command="{Binding FocusSearchCommand}"/>
+    </Window.InputBindings>
+
+    <ContentControl Content="{Binding CurrentView}" Focusable="False"/>
+</Window>

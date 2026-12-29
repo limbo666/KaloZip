@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/KaloZip.App/KaloZip.App.csproj" />
+    <Project Path="src/KaloZip.Cli/KaloZip.Cli.csproj" />
+    <Project Path="src/KaloZip.Core/KaloZip.Core.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/KaloZip.Tests/KaloZip.Tests.csproj" />
+  </Folder>
+</Solution>
