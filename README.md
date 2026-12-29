@@ -128,22 +128,8 @@ HaozipClone/
     └── KaloZip.Tests/                  # 31 xUnit tests incl. real 7-Zip interop
 ```
 
----
 
-## Build & Package
 
-```powershell
-# Build Release (0 warnings, 0 errors)
-dotnet build KaloZip.slnx -c Release
-
-# Run all tests (31/31)
-dotnet test tests\KaloZip.Tests\KaloZip.Tests.csproj -c Release --no-build
-
-# Stage standalone portable release into dist\
-pwsh -File scripts\package-portable.ps1
-```
-
----
 
 ## User Guide
 
