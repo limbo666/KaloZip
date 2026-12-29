@@ -133,16 +133,6 @@ HaozipClone/
 
 
 
-```powershell
-# Build Release (0 warnings, 0 errors)
-dotnet build KaloZip.slnx -c Release
-
-# Run all tests (34/34)
-dotnet test tests\KaloZip.Tests\KaloZip.Tests.csproj -c Release --no-build
-
-# Stage standalone portable release into dist\
-pwsh -File scripts\package-portable.ps1
-```
 
 ---
 
