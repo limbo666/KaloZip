@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-0.3.7.1-CC0A0A" alt="Version 0.3.7.1" />
+  <img src="https://img.shields.io/badge/version-0.3.8.1-CC0A0A" alt="Version 0.3.8.1" />
   <img src="https://img.shields.io/badge/platform-Windows%2010%2F11%20x64-1f6feb" alt="Windows x64" />
   <img src="https://img.shields.io/badge/built%20with-.NET%208%20WPF-555555" alt=".NET 8 WPF" />
   <img src="https://img.shields.io/badge/mode-Standalone%20%26%20Portable-2ea043" alt="Standalone & Portable" />
