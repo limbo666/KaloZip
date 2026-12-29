@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-0.4.2.1-CC0A0A" alt="Version 0.4.2.1" />
+  <img src="https://img.shields.io/badge/version-0.4.3.1-CC0A0A" alt="Version 0.4.3.1" />
   <img src="https://img.shields.io/badge/platform-Windows%2010%2F11%20x64-1f6feb" alt="Windows x64" />
   <img src="https://img.shields.io/badge/built%20with-.NET%208%20WPF-555555" alt=".NET 8 WPF" />
   <img src="https://img.shields.io/badge/mode-Standalone%20%26%20Portable-2ea043" alt="Standalone & Portable" />
@@ -41,7 +41,7 @@ No external 7-Zip installation is required — KaloZip ships with a separate, re
 
 ---
 
-## Key Features (v0.4.2.1)
+## Key Features (v0.4.3.1)
 
 - **Multi-Format Archive Support (Built-In & Standalone):**
   - **Read, Browse, Test & Extract:** `ZIP`, `7Z`, `RAR` / `RAR5`, `TAR`, `GZIP` (`.gz`, `.tar.gz`, `.tgz`), `BZIP2` (`.bz2`, `.tar.bz2`, `.tbz2`), `XZ` (`.xz`, `.tar.xz`, `.txz`), `CAB`, `ISO` / `UDF`, `WIM` / `SWM` / `ESD`, `ARJ`, `LZH` / `LHA`, `CPIO`, `DEB`, `RPM`, `CHM`, `Z`, `DMG`, `VHD` / `VHDX`, and split volumes (`.001`).
@@ -66,7 +66,7 @@ No external 7-Zip installation is required — KaloZip ships with a separate, re
 - **Opt-In, Self-Healing Windows Explorer Integration (No Admin Required):**
   - **On archive files:** `Open with KaloZip`, **`Extract here (KaloZip)`** (with smart single-root-folder detection), and `Extract to… (KaloZip)`.
   - **On files & folders:** WinRAR-style cascading **`KaloZip ▸`** submenu with **`Add to archive…`** and **`Add to ZIP (instant)`** — **multi-select batching** merges multiple selected Explorer items into one archive automatically.
-  - **Portable self-healing:** On startup, silently updates stale `HKCU` registry paths if the portable folder is moved.
+  - **Portable self-healing:** On startup, silently updates stale `HKCU` registry paths (including `KaloZipShellExt.dll` for the native right-click drag-and-drop extraction menu) if the portable folder is moved.
   - Double-clicking an archive opens directly into the Browse view with **zero Home screen flash**.
 - **Themes, Dialogs & Desktop Polish:**
   - **Light / Dark / Follow Windows** themes with global theme-aware `CheckBox` and `ListView` styles.

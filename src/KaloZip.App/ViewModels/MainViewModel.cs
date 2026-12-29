@@ -159,6 +159,25 @@ public sealed class MainViewModel : ObservableObject
             return;
         }
 
+        if (args.Length >= 3 &&
+            (string.Equals(flag, "--extract-to", StringComparison.OrdinalIgnoreCase) ||
+             string.Equals(flag, "--extract-to-sub", StringComparison.OrdinalIgnoreCase)))
+        {
+            var extractArchive = args[1].Trim().Trim('"');
+            var dropFolder = args[2].Trim().Trim('"');
+            var forceSub = string.Equals(flag, "--extract-to-sub", StringComparison.OrdinalIgnoreCase);
+            if (File.Exists(extractArchive) && Directory.Exists(dropFolder))
+            {
+                await ExtractHereAsync(extractArchive, dropFolder, forceSub);
+            }
+            else
+            {
+                _dialogs.ShowError($"KaloZip can't find the archive or destination folder:\n{extractArchive}\n{dropFolder}", "Can't extract");
+            }
+
+            return;
+        }
+
         if (args.Length >= 2 && string.Equals(flag, "--extract-here", StringComparison.OrdinalIgnoreCase))
         {
             var extractTarget = args[1].Trim().Trim('"');
@@ -405,11 +424,13 @@ public sealed class MainViewModel : ObservableObject
         }
     }
 
-    /// <summary>Instant Explorer "Extract here" with smart single-root-folder handling.</summary>
-    public async Task ExtractHereAsync(string archivePath)
+    /// <summary>Instant Explorer "Extract here" / right-drag drop extraction with smart single-root-folder handling.</summary>
+    public async Task ExtractHereAsync(string archivePath, string? targetFolderOverride = null, bool forceSubfolder = false)
     {
         var fullPath = Path.GetFullPath(archivePath);
-        var parentDir = Path.GetDirectoryName(fullPath) ?? Environment.CurrentDirectory;
+        var parentDir = !string.IsNullOrWhiteSpace(targetFolderOverride) && Directory.Exists(targetFolderOverride)
+            ? Path.GetFullPath(targetFolderOverride)
+            : (Path.GetDirectoryName(fullPath) ?? Environment.CurrentDirectory);
         string? password = null;
 
         ArchiveListing listing;
@@ -449,9 +470,24 @@ public sealed class MainViewModel : ObservableObject
             stem = stem[..^4];
         }
 
-        var destination = singleRoot is not null
-            ? parentDir
-            : Path.Combine(parentDir, string.IsNullOrWhiteSpace(stem) ? "Extracted" : stem);
+        string destination;
+        if (forceSubfolder)
+        {
+            destination = Path.Combine(parentDir, string.IsNullOrWhiteSpace(stem) ? "Extracted" : stem);
+        }
+        else if (!string.IsNullOrWhiteSpace(targetFolderOverride))
+        {
+            // Right-drag "Extract here": extract straight into the target folder.
+            destination = parentDir;
+        }
+        else
+        {
+            // Smart extraction: if all entries share a single root folder, extract directly into parentDir;
+            // otherwise extract into a clean folder named after the archive so files don't scatter everywhere.
+            destination = singleRoot is not null
+                ? parentDir
+                : Path.Combine(parentDir, string.IsNullOrWhiteSpace(stem) ? "Extracted" : stem);
+        }
 
         var outcome = await ProgressWindow.RunAsync(
             Application.Current?.MainWindow,

@@ -1,0 +1,4 @@
+LIBRARY KaloZipShellExt
+EXPORTS
+    DllCanUnloadNow     PRIVATE
+    DllGetClassObject   PRIVATE

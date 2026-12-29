@@ -23,6 +23,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\KaloZip.Core\KaloZip.Core.csproj" />
+    <None Include="..\..\engine\*" Link="engine\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>

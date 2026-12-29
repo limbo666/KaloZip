@@ -57,6 +57,7 @@ internal static class SevenZip
 {
     private static readonly string[] Candidates =
     {
+        System.IO.Path.Combine(AppContext.BaseDirectory, "engine", "7z.exe"),
         @"C:\Program Files\7-Zip\7z.exe",
         @"C:\Program Files (x86)\7-Zip\7z.exe",
     };

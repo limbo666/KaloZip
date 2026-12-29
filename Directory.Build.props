@@ -8,7 +8,7 @@
         Build  verified-build counter; bump it for every build that is run through build + tests
       Bump this single value, rebuild, and record the version in the PROGRESS LOG with the test result.
     -->
-    <Version>0.4.2.1</Version>
+    <Version>0.4.3.1</Version>
     <LangVersion>12.0</LangVersion>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>

@@ -18,6 +18,11 @@ public static class ShellIntegrationService
     private const string ArchiveExtractSubKey = @"shell\KaloZipExtract";
     private const string ProgId = "KaloZip.Archive";
     private const string ProgIdKey = @"Software\Classes\" + ProgId;
+    private const string DropHandlerClsid = "{B6D4E5B2-7D3A-4C9E-9A51-6E8F2C1D4A77}";
+    private const string DropHandlerClsidKey = @"Software\Classes\CLSID\" + DropHandlerClsid;
+    private const string DropHandlerDirKey = @"Software\Classes\Directory\shellex\DragDropHandlers\KaloZipDrop";
+    private const string DropHandlerFolderKey = @"Software\Classes\Folder\shellex\DragDropHandlers\KaloZipDrop";
+    private const string DropHandlerBgKey = @"Software\Classes\Directory\Background\shellex\DragDropHandlers\KaloZipDrop";
 
     private static readonly string[] AssociatedExtensions =
     {
@@ -26,6 +31,9 @@ public static class ShellIntegrationService
 
     private static string ExePath => Environment.ProcessPath
                                      ?? Path.Combine(AppContext.BaseDirectory, "KaloZip.App.exe");
+
+    private static string ShellExtDllPath =>
+        Path.Combine(Path.GetDirectoryName(ExePath) ?? AppContext.BaseDirectory, "KaloZipShellExt.dll");
 
     public static bool IsContextMenuEnabled
     {
@@ -60,7 +68,14 @@ public static class ShellIntegrationService
             {
                 using var cmdKey = Registry.CurrentUser.OpenSubKey($@"{FolderCascadeKey}\shell\01_Add\command");
                 var current = cmdKey?.GetValue(null) as string;
-                if (string.IsNullOrEmpty(current) || !current.StartsWith(expectedPrefix, StringComparison.OrdinalIgnoreCase))
+                var dllOk = true;
+                if (File.Exists(ShellExtDllPath))
+                {
+                    using var inproc = Registry.CurrentUser.OpenSubKey($@"{DropHandlerClsidKey}\InprocServer32");
+                    dllOk = string.Equals(inproc?.GetValue(null) as string, ShellExtDllPath, StringComparison.OrdinalIgnoreCase);
+                }
+
+                if (string.IsNullOrEmpty(current) || !current.StartsWith(expectedPrefix, StringComparison.OrdinalIgnoreCase) || !dllOk)
                 {
                     SetContextMenu(true);
                 }
@@ -99,6 +114,10 @@ public static class ShellIntegrationService
                 Registry.CurrentUser.DeleteSubKeyTree($@"Software\Classes\SystemFileAssociations\{ext}\{ArchiveExtractSubKey}", throwOnMissingSubKey: false);
             }
 
+            Registry.CurrentUser.DeleteSubKeyTree(DropHandlerDirKey, throwOnMissingSubKey: false);
+            Registry.CurrentUser.DeleteSubKeyTree(DropHandlerFolderKey, throwOnMissingSubKey: false);
+            Registry.CurrentUser.DeleteSubKeyTree(DropHandlerBgKey, throwOnMissingSubKey: false);
+            Registry.CurrentUser.DeleteSubKeyTree(DropHandlerClsidKey, throwOnMissingSubKey: false);
             return;
         }
 
@@ -107,6 +126,24 @@ public static class ShellIntegrationService
         // WinRAR-style cascading "KaloZip" submenu on folders and files (no email items).
         RegisterCompressCascade(FolderCascadeKey, exe);
         RegisterCompressCascade(FileCascadeKey, exe);
+
+        // Register native COM right-click Drag & Drop handler (if KaloZipShellExt.dll is present beside the exe).
+        if (File.Exists(ShellExtDllPath))
+        {
+            using var clsid = Registry.CurrentUser.CreateSubKey(DropHandlerClsidKey);
+            clsid.SetValue(null, "KaloZip Drag & Drop Extract Handler");
+            using (var inproc = clsid.CreateSubKey("InprocServer32"))
+            {
+                inproc.SetValue(null, ShellExtDllPath);
+                inproc.SetValue("ThreadingModel", "Apartment");
+            }
+
+            foreach (var keyPath in new[] { DropHandlerDirKey, DropHandlerFolderKey, DropHandlerBgKey })
+            {
+                using var handlerKey = Registry.CurrentUser.CreateSubKey(keyPath);
+                handlerKey.SetValue(null, DropHandlerClsid);
+            }
+        }
 
         foreach (var ext in AssociatedExtensions)
         {
