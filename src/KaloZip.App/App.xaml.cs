@@ -15,11 +15,40 @@ public partial class App : Application
         var settings = new SettingsService();
         settings.Load();
         ThemeService.Apply(settings.Current.Theme);
+        ShellIntegrationService.RefreshRegisteredPaths();
 
         var dialogs = new DialogService();
         var viewModel = new MainViewModel(settings, dialogs);
         var window = new MainWindow(viewModel);
         MainWindow = window;
+
+        if (e.Args.Length >= 2 &&
+            (string.Equals(e.Args[0], "--add", StringComparison.OrdinalIgnoreCase) ||
+             string.Equals(e.Args[0], "--quick-zip", StringComparison.OrdinalIgnoreCase)))
+        {
+            var mode = e.Args[0];
+            var quick = string.Equals(mode, "--quick-zip", StringComparison.OrdinalIgnoreCase);
+
+            // When Explorer spawns one process per selected file, merge them into one action.
+            string[]? targets;
+            if (e.Args.Length == 2)
+            {
+                targets = MultiSelectBatcher.CollectOrEnqueue(mode, e.Args[1]);
+                if (targets is null)
+                {
+                    Shutdown(0);
+                    return;
+                }
+            }
+            else
+            {
+                targets = e.Args.Skip(1).ToArray();
+            }
+
+            await viewModel.CreateArchiveAsync(targets, quick: quick);
+            window.Show();
+            return;
+        }
 
         if (e.Args.Length > 0)
         {

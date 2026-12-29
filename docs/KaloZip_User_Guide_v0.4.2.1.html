@@ -2,13 +2,13 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>KaloZip User Guide — Valid for v0.3.7.1</title>
+<title>KaloZip User Guide — Valid for v0.4.2.1</title>
 <style>
   @page {
     size: A4;
     margin: 18mm 16mm 20mm 16mm;
     @bottom-left {
-      content: "KaloZip User Guide — Valid for version 0.3.7.1";
+      content: "KaloZip User Guide — Valid for version 0.4.2.1";
       font-family: "Segoe UI", Arial, sans-serif;
       font-size: 8.5pt;
       color: #827674;
@@ -201,7 +201,7 @@
     <img src="images/logo.png" class="cover-logo" alt="KaloZip Logo">
     <h1>KaloZip</h1>
     <p class="subtitle">Complete User Guide &amp; Reference Manual<br>Modern, Free &amp; Standalone Archive Manager for Windows</p>
-    <div class="validity-pill">Valid for version 0.3.7.1</div>
+    <div class="validity-pill">Valid for version 0.4.2.1</div>
   </div>
   <div class="cover-meta">
     <div>
@@ -220,7 +220,7 @@
 <p><strong>KaloZip</strong> is a fast, clean, and completely free compressed file handler for Windows 10/11 (64-bit). Inspired by classic utilities such as HaoZip, WinRAR and 7-Zip, it keeps everyday archiving effortless — with <strong>no nags, no ads, no bloatware, and no external 7-Zip installation required</strong>.</p>
 
 <div class="callout">
-  <strong>Document Validity:</strong> This guide is accurate and valid for <strong>KaloZip v0.3.7.1</strong> (M3 Core Complete, Windows x64 portable &amp; Release builds).
+  <strong>Document Validity:</strong> This guide is accurate and valid for <strong>KaloZip v0.4.2.1</strong> (v0.4.2.1 Release, Windows x64 portable &amp; Release builds).
 </div>
 
 <h3>Standalone Architecture</h3>
@@ -228,7 +228,7 @@
 
 <h3>Launching KaloZip</h3>
 <ul>
-  <li><strong>No arguments:</strong> Opens straight to the <strong>Home</strong> screen (drop zone, Open / Extract / Create cards, recent archives, and all 6 Quick Tools).</li>
+  <li><strong>No arguments:</strong> Opens straight to the <strong>Home</strong> screen (drop zone, Open / Extract / Create cards, recent archives, and all 7 Quick Tools).</li>
   <li><strong>Double-clicking an archive / "Open with KaloZip":</strong> Opens <em>directly</em> into the Browse window with zero Home-screen flash.</li>
   <li><strong>"Extract to… (KaloZip)" in Explorer:</strong> Opens straight into the <strong>Extract</strong> dialog for that archive.</li>
 </ul>
@@ -249,7 +249,7 @@
 <!-- ==================== PAGE 3: TOOLBAR & MENU ITEMS ==================== -->
 <div class="page-break"></div>
 <h2>3. Toolbar Buttons &amp; Context Menu Explained</h2>
-<p>Every action button on the top toolbar can be hidden or shown individually in <strong>Settings → Toolbar</strong>. When the window becomes narrow, KaloZip automatically measures real button widths and collapses lower-priority labels to icon-only in order: <em>About → Settings → Comment</em>.</p>
+<p>Every action button on the top toolbar can be hidden or shown individually in <strong>Settings → Toolbar</strong>. When the window becomes narrow, KaloZip automatically measures real button widths and collapses lower-priority labels to icon-only in order: <em>About → Settings → Tools → Comment</em>.</p>
 
 <table>
   <tr><th style="width:19%;">Button</th><th style="width:15%;">Shortcut</th><th>What It Does</th></tr>
@@ -308,10 +308,11 @@
 </ul>
 
 <h2>6. Built-In Quick Tools (Home Screen)</h2>
-<p>Click the <strong>Home</strong> icon (<span class="badge">&#x2302;</span>) left of the address bar at any time to access all six integrated utilities:</p>
+<p>Click the <strong>Home</strong> icon (<span class="badge">&#x2302;</span>) left of the address bar at any time to access all seven integrated utilities:</p>
 
 <table>
   <tr><th style="width:22%;">Tool</th><th>Purpose</th></tr>
+  <tr><td><strong>Protect with password</strong></td><td>Re-packs <code>.zip</code> or <code>.7z</code> archives with strong <strong>AES-256 encryption</strong> (plus header encryption for <code>.7z</code>).</td></tr>
   <tr><td><strong>Checksum</strong></td><td>Computes <strong>CRC-32</strong>, <strong>MD5</strong>, <strong>SHA-1</strong>, and <strong>SHA-256</strong> digests for any file in one streaming pass, with individual Copy buttons.</td></tr>
   <tr><td><strong>Benchmark</strong></td><td>Runs KaloZip's bundled 7-Zip LZMA compression/decompression CPU benchmark with Stop and Copy result buttons.</td></tr>
   <tr><td><strong>Convert Archive</strong></td><td>Converts any readable archive (including RAR, 7Z, ISO, CAB, `.001`) into ZIP, 7Z, TAR, `.tar.gz`, or `.tar.bz2`.</td></tr>
@@ -332,10 +333,10 @@
 
 <ul>
   <li><strong>Appearance:</strong> Select <em>Light</em>, <em>Dark</em>, or <em>Follow Windows</em> theme; toggle <strong>double-height toolbar buttons</strong>; set default compression level.</li>
-  <li><strong>Toolbar:</strong> Check or uncheck any of the 9 main toolbar buttons to declutter your top bar, or click <strong>Show all</strong> to restore everything instantly.</li>
+  <li><strong>Toolbar:</strong> Check or uncheck any of the 10 main toolbar buttons to declutter your top bar, or click <strong>Show all</strong> to restore everything instantly.</li>
   <li><strong>General &amp; Windows:</strong> Toggle opening the folder after extracting, delete confirmations, clear the recent archives list, and enable opt-in per-user (<code>HKCU</code>, no admin required) Windows Explorer integration:
     <ul>
-      <li><strong>Open with KaloZip</strong> &amp; <strong>Extract to… (KaloZip)</strong> — shown strictly on archive files (no clutter on folders or unrelated files).</li>
+      <li><strong>Open with KaloZip</strong>, <strong>Extract here (KaloZip)</strong> (smart single-root-folder detection) &amp; <strong>Extract to… (KaloZip)</strong> on archives; cascading <strong>KaloZip ▸</strong> submenu (<em>Add to archive…</em> &amp; <em>Add to ZIP (instant)</em>) on files &amp; folders with multi-select batching and automatic portable registry self-healing on startup.</li>
       <li><strong>Archive file associations</strong> — double-click <code>.zip</code>, <code>.7z</code>, <code>.rar</code>, <code>.tar</code>, <code>.gz</code>, <code>.bz2</code>, <code>.xz</code>, <code>.cab</code>, <code>.iso</code>, <code>.001</code> to open directly in KaloZip.</li>
     </ul>
   </li>
@@ -376,3 +377,4 @@ kalozip x archive.7z -o D:\Restore -aoa            # Extract (-aoa all, -aos ski
 
 </body>
 </html>
+

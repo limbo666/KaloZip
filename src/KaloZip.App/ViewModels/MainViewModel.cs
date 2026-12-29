@@ -128,9 +128,55 @@ public sealed class MainViewModel : ObservableObject
             return;
         }
 
+        var flag = args[0];
+        if (args.Length >= 2 && string.Equals(flag, "--add", StringComparison.OrdinalIgnoreCase))
+        {
+            var addTarget = args[1].Trim().Trim('"');
+            if (File.Exists(addTarget) || Directory.Exists(addTarget))
+            {
+                await CreateArchiveAsync([addTarget], quick: false);
+            }
+            else
+            {
+                _dialogs.ShowError($"KaloZip can't find this file or folder:\n{addTarget}", "Can't archive");
+            }
+
+            return;
+        }
+
+        if (args.Length >= 2 && string.Equals(flag, "--quick-zip", StringComparison.OrdinalIgnoreCase))
+        {
+            var zipTarget = args[1].Trim().Trim('"');
+            if (File.Exists(zipTarget) || Directory.Exists(zipTarget))
+            {
+                await CreateArchiveAsync([zipTarget], quick: true);
+            }
+            else
+            {
+                _dialogs.ShowError($"KaloZip can't find this file or folder:\n{zipTarget}", "Can't archive");
+            }
+
+            return;
+        }
+
+        if (args.Length >= 2 && string.Equals(flag, "--extract-here", StringComparison.OrdinalIgnoreCase))
+        {
+            var extractTarget = args[1].Trim().Trim('"');
+            if (File.Exists(extractTarget))
+            {
+                await ExtractHereAsync(extractTarget);
+            }
+            else
+            {
+                _dialogs.ShowError($"KaloZip can't find this archive:\n{extractTarget}", "Can't extract");
+            }
+
+            return;
+        }
+
         var openExtract = false;
         var rawTarget = args[0];
-        if (args.Length >= 2 && string.Equals(args[0], "--extract", StringComparison.OrdinalIgnoreCase))
+        if (args.Length >= 2 && string.Equals(flag, "--extract", StringComparison.OrdinalIgnoreCase))
         {
             openExtract = true;
             rawTarget = args[1];
@@ -244,6 +290,8 @@ public sealed class MainViewModel : ObservableObject
         string archivePath;
         AddOptions options;
         bool openAfter;
+        bool testAfter = false;
+        bool deleteSourcesAfter = false;
         if (quick)
         {
             archivePath = MakeUniqueArchivePath(location, name);
@@ -261,6 +309,8 @@ public sealed class MainViewModel : ObservableObject
             archivePath = dialogViewModel.ResultArchivePath;
             options = dialogViewModel.ResultOptions;
             openAfter = dialogViewModel.OpenAfterCreate;
+            testAfter = dialogViewModel.TestAfterCreate;
+            deleteSourcesAfter = dialogViewModel.DeleteSourcesAfterCreate;
         }
 
         var outcome = await ProgressWindow.RunAsync(
@@ -291,12 +341,155 @@ public sealed class MainViewModel : ObservableObject
             return;
         }
 
-        _settings.AddRecent(archivePath);
+        // Always verify integrity before deleting source files, even if the user only checked Delete.
+        var verifiedArchivePath = !string.IsNullOrWhiteSpace(options.VolumeSize) && File.Exists(archivePath + ".001")
+            ? archivePath + ".001"
+            : archivePath;
+        if (testAfter || deleteSourcesAfter)
+        {
+            var testOutcome = await ProgressWindow.RunAsync(
+                Application.Current?.MainWindow,
+                "Testing archive",
+                "Verifying",
+                async (progress, ct) => await _archive.TestAsync(verifiedArchivePath, options.Password, progress, ct));
+
+            if (testOutcome.WasCancelled || testOutcome.Error is not null || testOutcome.Result is not { IsOk: true })
+            {
+                var detail = testOutcome.WasCancelled
+                    ? "Verification was cancelled."
+                    : testOutcome.Error?.Message ?? "Integrity check reported errors.";
+                _dialogs.ShowError(
+                    $"The archive was created, but verification failed:\n{detail}\n\nSource files were kept safe.",
+                    "Verification failed");
+                return;
+            }
+
+            if (testAfter && !deleteSourcesAfter)
+            {
+                _dialogs.ShowInfo($"No errors found in '{Path.GetFileName(verifiedArchivePath)}'.", "Archive verified");
+            }
+        }
+
+        if (deleteSourcesAfter)
+        {
+            var deleted = 0;
+            var skipped = 0;
+            foreach (var src in sources)
+            {
+                try
+                {
+                    if (File.Exists(src) || Directory.Exists(src))
+                    {
+                        RecycleBin.Delete(src);
+                        deleted++;
+                    }
+                }
+                catch
+                {
+                    skipped++;
+                }
+            }
+
+            var note = skipped > 0
+                ? $"Moved {deleted:N0} source item(s) to Recycle Bin ({skipped:N0} couldn't be removed)."
+                : $"Archive verified OK. Moved {deleted:N0} source item(s) to Recycle Bin.";
+            _dialogs.ShowInfo(note, "Sources moved");
+        }
+
+        _settings.AddRecent(verifiedArchivePath);
         _home.RefreshRecents();
 
         if (openAfter)
         {
-            await OpenArchiveAsync(archivePath);
+            await OpenArchiveAsync(verifiedArchivePath);
+        }
+    }
+
+    /// <summary>Instant Explorer "Extract here" with smart single-root-folder handling.</summary>
+    public async Task ExtractHereAsync(string archivePath)
+    {
+        var fullPath = Path.GetFullPath(archivePath);
+        var parentDir = Path.GetDirectoryName(fullPath) ?? Environment.CurrentDirectory;
+        string? password = null;
+
+        ArchiveListing listing;
+        try
+        {
+            listing = await _archive.ListAsync(fullPath);
+            if (listing.IsEncrypted)
+            {
+                password = _dialogs.PromptPassword(
+                    $"Password for '{listing.FileName}'",
+                    "This archive is password protected. Enter its password to extract here.");
+                if (password is null)
+                {
+                    return;
+                }
+            }
+        }
+        catch (ArchiveException ex)
+        {
+            password = _dialogs.PromptPassword(
+                $"Password for '{Path.GetFileName(fullPath)}'",
+                ex.Message);
+            if (password is null)
+            {
+                return;
+            }
+
+            listing = await _archive.ListAsync(fullPath, password);
+        }
+
+        // Smart extraction: if all entries share a single root folder, extract directly into parentDir;
+        // otherwise extract into a clean folder named after the archive so files don't scatter everywhere.
+        var singleRoot = ArchiveService.GetSingleRootFolder(listing);
+        var stem = Path.GetFileNameWithoutExtension(fullPath);
+        if (stem.EndsWith(".tar", StringComparison.OrdinalIgnoreCase))
+        {
+            stem = stem[..^4];
+        }
+
+        var destination = singleRoot is not null
+            ? parentDir
+            : Path.Combine(parentDir, string.IsNullOrWhiteSpace(stem) ? "Extracted" : stem);
+
+        var outcome = await ProgressWindow.RunAsync(
+            Application.Current?.MainWindow,
+            "Extracting archive",
+            "Extracting",
+            async (progress, ct) => await _archive.ExtractAsync(
+                fullPath,
+                listing,
+                null,
+                new ExtractOptions
+                {
+                    DestinationDirectory = destination,
+                    Password = password,
+                    Overwrite = OverwritePolicy.AutoRename,
+                    KeepPaths = true,
+                },
+                progress,
+                ct));
+
+        if (outcome.WasCancelled)
+        {
+            _dialogs.ShowInfo("Extraction was cancelled.", "Extract here");
+            return;
+        }
+
+        if (outcome.Error is not null)
+        {
+            _dialogs.ShowError(outcome.Error.Message, "Couldn't extract");
+            return;
+        }
+
+        if (_settings.Current.OpenFolderAfterExtract)
+        {
+            var openTarget = singleRoot is not null ? Path.Combine(parentDir, singleRoot) : destination;
+            if (Directory.Exists(openTarget))
+            {
+                ShellHelper.OpenFolder(openTarget);
+            }
         }
     }
 

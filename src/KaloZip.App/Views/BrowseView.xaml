@@ -96,15 +96,15 @@
 
         <!-- Toggleable standard / double-height (HaoZip / WinRAR) toolbar styles -->
         <Style x:Key="BrowseToolbarButtonStyle" TargetType="Button" BasedOn="{StaticResource ToolbarButtonStyle}">
-            <Setter Property="MinHeight" Value="50"/>
-            <Setter Property="Padding" Value="14,11"/>
-            <Setter Property="FontSize" Value="13.5"/>
+            <Setter Property="MinHeight" Value="48"/>
+            <Setter Property="Padding" Value="9,9"/>
+            <Setter Property="FontSize" Value="13"/>
             <Style.Triggers>
                 <DataTrigger Binding="{Binding LargeToolbarButtons}" Value="True">
-                    <Setter Property="MinHeight" Value="96"/>
-                    <Setter Property="MinWidth" Value="78"/>
-                    <Setter Property="Padding" Value="12,12"/>
-                    <Setter Property="FontSize" Value="12.5"/>
+                    <Setter Property="MinHeight" Value="92"/>
+                    <Setter Property="MinWidth" Value="64"/>
+                    <Setter Property="Padding" Value="8,11"/>
+                    <Setter Property="FontSize" Value="12"/>
                 </DataTrigger>
             </Style.Triggers>
         </Style>

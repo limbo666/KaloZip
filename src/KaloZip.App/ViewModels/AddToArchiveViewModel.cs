@@ -19,6 +19,8 @@ public sealed class AddToArchiveViewModel : ObservableObject
     private bool _solid = true;
     private string _volumeSize = "";
     private bool _openAfterCreate = true;
+    private bool _testAfterCreate;
+    private bool _deleteSourcesAfterCreate;
     private string? _errorMessage;
 
     public AddToArchiveViewModel(
@@ -196,6 +198,18 @@ public sealed class AddToArchiveViewModel : ObservableObject
     {
         get => _openAfterCreate;
         set => SetProperty(ref _openAfterCreate, value);
+    }
+
+    public bool TestAfterCreate
+    {
+        get => _testAfterCreate;
+        set => SetProperty(ref _testAfterCreate, value);
+    }
+
+    public bool DeleteSourcesAfterCreate
+    {
+        get => _deleteSourcesAfterCreate;
+        set => SetProperty(ref _deleteSourcesAfterCreate, value);
     }
 
     public string ArchivePreview { get; private set; } = "";

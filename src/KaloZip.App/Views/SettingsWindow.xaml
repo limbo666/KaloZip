@@ -167,7 +167,7 @@
                         <TextBlock Text="WINDOWS INTEGRATION (PER-USER, NO ADMIN)" Style="{StaticResource SectionTitle}" Margin="0,0,0,6"/>
                         <Border Style="{StaticResource CardBorder}" Margin="0,0,0,12">
                             <StackPanel>
-                                <CheckBox Content="Add 'Open with KaloZip' to Explorer right-click menu for archives" IsChecked="{Binding ContextMenuEnabled}"
+                                <CheckBox Content="Enable KaloZip Explorer menu (Open/Extract for archives, Add to ZIP for files/folders)" IsChecked="{Binding ContextMenuEnabled}"
                                           Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,0,9"/>
                                 <CheckBox Content="Associate common archive types (.zip, .7z, .rar, .tar…) with KaloZip" IsChecked="{Binding FileAssociationsEnabled}"
                                           Foreground="{DynamicResource TextPrimaryBrush}"/>

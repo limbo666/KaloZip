@@ -310,16 +310,16 @@ internal sealed class SevenZipArchiveProvider : IArchiveProvider
     }
 
     public Task DeleteEntriesAsync(string archivePath, IReadOnlyCollection<string> entryKeys, string? password, IProgress<OperationProgress>? progress, CancellationToken ct) =>
-        throw new ArchiveException("Editing 7Z archives isn't supported yet.");
+        SevenZipEngineBridge.DeleteEntriesAsync(archivePath, entryKeys, password, progress, ct);
 
     public Task RenameEntryAsync(string archivePath, string oldKey, string newKey, string? password, IProgress<OperationProgress>? progress, CancellationToken ct) =>
-        throw new ArchiveException("Editing 7Z archives isn't supported yet.");
+        throw new ArchiveException("Renaming inside 7Z archives isn't supported yet.");
 
     public Task SetCommentAsync(string archivePath, string comment, string? password, IProgress<OperationProgress>? progress, CancellationToken ct) =>
         throw new ArchiveException("7Z archives don't support comments.");
 
     public Task AddEntriesAsync(string archivePath, IReadOnlyList<string> sourcePaths, string? targetFolder, CompressionPreset compression, string? password, IProgress<OperationProgress>? progress, CancellationToken ct) =>
-        throw new ArchiveException("Adding files to existing 7Z archives isn't supported yet.");
+        SevenZipEngineBridge.AddEntriesAsync(archivePath, sourcePaths, compression, password, progress, ct);
 
     private static string TryGetMethod(SevenZipArchiveEntry entry)
     {

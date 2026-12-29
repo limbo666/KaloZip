@@ -304,6 +304,48 @@ internal static class ArchivePathHelper
         }
     }
 
+    /// <summary>
+    /// Returns the single safe top-level folder name when every archive entry lives inside
+    /// that same folder (so Extract Here avoids creating a duplicate Folder\Folder\ wrapper).
+    /// Returns null for multi-root archives or any unsafe/traversal segment.
+    /// </summary>
+    public static string? GetSingleRootFolder(ArchiveListing listing)
+    {
+        string? root = null;
+        foreach (var entry in listing.Entries)
+        {
+            var normalized = NormalizeKey(entry.Key);
+            if (normalized.Length == 0)
+            {
+                continue;
+            }
+
+            var slash = normalized.IndexOf('/');
+            if (slash <= 0)
+            {
+                // A file exists directly at the archive root.
+                return null;
+            }
+
+            var top = normalized[..slash];
+            if (top is "." or ".." || (top.Length >= 2 && top[1] == ':' && char.IsAsciiLetter(top[0])))
+            {
+                return null;
+            }
+
+            if (root is null)
+            {
+                root = top;
+            }
+            else if (!string.Equals(root, top, StringComparison.OrdinalIgnoreCase))
+            {
+                return null;
+            }
+        }
+
+        return root;
+    }
+
     public static bool HasUstarHeader(ReadOnlySpan<byte> header) =>
         header.Length >= 263 &&
         header[257] == (byte)'u' &&

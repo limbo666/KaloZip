@@ -30,6 +30,8 @@ public sealed class ArchiveService
     };
 
     /// <summary>Sniffs the format from the file signature first, then falls back to the extension.</summary>
+    public static string? GetSingleRootFolder(ArchiveListing listing) => ArchivePathHelper.GetSingleRootFolder(listing);
+
     public static async Task<ArchiveFormat> DetectFormatAsync(string path, CancellationToken ct = default)
     {
         if (!File.Exists(path))

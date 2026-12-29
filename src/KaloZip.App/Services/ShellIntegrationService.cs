@@ -11,7 +11,10 @@ public static class ShellIntegrationService
 {
     private const string LegacyFileMenuKey = @"Software\Classes\*\shell\KaloZip";
     private const string LegacyFolderMenuKey = @"Software\Classes\Directory\shell\KaloZip";
+    private const string FileCascadeKey = @"Software\Classes\*\shell\KaloZipMenu";
+    private const string FolderCascadeKey = @"Software\Classes\Directory\shell\KaloZipMenu";
     private const string ArchiveMenuSubKey = @"shell\KaloZip";
+    private const string ArchiveExtractHereSubKey = @"shell\KaloZipExtractHere";
     private const string ArchiveExtractSubKey = @"shell\KaloZipExtract";
     private const string ProgId = "KaloZip.Archive";
     private const string ProgIdKey = @"Software\Classes\" + ProgId;
@@ -42,17 +45,57 @@ public static class ShellIntegrationService
         }
     }
 
+    /// <summary>
+    /// Portable self-healing: if the user enabled Explorer integration or file associations
+    /// and later moved the KaloZip folder, silently rewrites any stale HKCU paths to match
+    /// the current executable location. Does nothing when neither feature is opted in.
+    /// </summary>
+    public static void RefreshRegisteredPaths()
+    {
+        try
+        {
+            var expectedPrefix = $"\"{ExePath}\"";
+
+            if (IsContextMenuEnabled)
+            {
+                using var cmdKey = Registry.CurrentUser.OpenSubKey($@"{FolderCascadeKey}\shell\01_Add\command");
+                var current = cmdKey?.GetValue(null) as string;
+                if (string.IsNullOrEmpty(current) || !current.StartsWith(expectedPrefix, StringComparison.OrdinalIgnoreCase))
+                {
+                    SetContextMenu(true);
+                }
+            }
+
+            if (AreFileAssociationsEnabled)
+            {
+                using var cmdKey = Registry.CurrentUser.OpenSubKey($@"{ProgIdKey}\shell\open\command");
+                var current = cmdKey?.GetValue(null) as string;
+                if (string.IsNullOrEmpty(current) || !current.StartsWith(expectedPrefix, StringComparison.OrdinalIgnoreCase))
+                {
+                    SetFileAssociations(true);
+                }
+            }
+        }
+        catch
+        {
+            // Never block application startup on registry inspection/repair.
+        }
+    }
+
     public static void SetContextMenu(bool enabled)
     {
-        // Always clean up legacy wildcard file/folder keys so "Open folder in KaloZip" is removed.
+        // Always clean up legacy wildcard file/folder keys.
         Registry.CurrentUser.DeleteSubKeyTree(LegacyFileMenuKey, throwOnMissingSubKey: false);
         Registry.CurrentUser.DeleteSubKeyTree(LegacyFolderMenuKey, throwOnMissingSubKey: false);
+        Registry.CurrentUser.DeleteSubKeyTree(FileCascadeKey, throwOnMissingSubKey: false);
+        Registry.CurrentUser.DeleteSubKeyTree(FolderCascadeKey, throwOnMissingSubKey: false);
 
         if (!enabled)
         {
             foreach (var ext in AssociatedExtensions)
             {
                 Registry.CurrentUser.DeleteSubKeyTree($@"Software\Classes\SystemFileAssociations\{ext}\{ArchiveMenuSubKey}", throwOnMissingSubKey: false);
+                Registry.CurrentUser.DeleteSubKeyTree($@"Software\Classes\SystemFileAssociations\{ext}\{ArchiveExtractHereSubKey}", throwOnMissingSubKey: false);
                 Registry.CurrentUser.DeleteSubKeyTree($@"Software\Classes\SystemFileAssociations\{ext}\{ArchiveExtractSubKey}", throwOnMissingSubKey: false);
             }
 
@@ -60,6 +103,11 @@ public static class ShellIntegrationService
         }
 
         var exe = ExePath;
+
+        // WinRAR-style cascading "KaloZip" submenu on folders and files (no email items).
+        RegisterCompressCascade(FolderCascadeKey, exe);
+        RegisterCompressCascade(FileCascadeKey, exe);
+
         foreach (var ext in AssociatedExtensions)
         {
             using (var extKey = Registry.CurrentUser.CreateSubKey($@"Software\Classes\SystemFileAssociations\{ext}\{ArchiveMenuSubKey}"))
@@ -70,6 +118,14 @@ public static class ShellIntegrationService
                 cmd.SetValue(null, $"\"{exe}\" \"%1\"");
             }
 
+            using (var extractHereKey = Registry.CurrentUser.CreateSubKey($@"Software\Classes\SystemFileAssociations\{ext}\{ArchiveExtractHereSubKey}"))
+            {
+                extractHereKey.SetValue(null, "Extract here (KaloZip)");
+                extractHereKey.SetValue("Icon", $"\"{exe}\",0");
+                using var cmd = extractHereKey.CreateSubKey("command");
+                cmd.SetValue(null, $"\"{exe}\" --extract-here \"%1\"");
+            }
+
             using (var extractKey = Registry.CurrentUser.CreateSubKey($@"Software\Classes\SystemFileAssociations\{ext}\{ArchiveExtractSubKey}"))
             {
                 extractKey.SetValue(null, "Extract to… (KaloZip)");
@@ -77,6 +133,30 @@ public static class ShellIntegrationService
                 using var cmd = extractKey.CreateSubKey("command");
                 cmd.SetValue(null, $"\"{exe}\" --extract \"%1\"");
             }
+        }
+    }
+
+    private static void RegisterCompressCascade(string rootKeyPath, string exe)
+    {
+        using var root = Registry.CurrentUser.CreateSubKey(rootKeyPath);
+        root.SetValue("MUIVerb", "KaloZip");
+        root.SetValue("Icon", $"\"{exe}\",0");
+        root.SetValue("SubCommands", string.Empty);
+
+        using (var add = root.CreateSubKey(@"shell\01_Add"))
+        {
+            add.SetValue("MUIVerb", "Add to archive…");
+            add.SetValue("Icon", $"\"{exe}\",0");
+            using var cmd = add.CreateSubKey("command");
+            cmd.SetValue(null, $"\"{exe}\" --add \"%1\"");
+        }
+
+        using (var quick = root.CreateSubKey(@"shell\02_QuickZip"))
+        {
+            quick.SetValue("MUIVerb", "Add to ZIP (instant)");
+            quick.SetValue("Icon", $"\"{exe}\",0");
+            using var cmd = quick.CreateSubKey("command");
+            cmd.SetValue(null, $"\"{exe}\" --quick-zip \"%1\"");
         }
     }
 

@@ -359,7 +359,7 @@ public sealed class BrowseViewModel : ObservableObject
 
     private bool CanAdd =>
         (!_isArchiveMode && _selectedRows.Count > 0) ||
-        (_isArchiveMode && _listing is { Format: ArchiveFormat.Zip, IsEncrypted: false });
+        (_isArchiveMode && _listing is { Format: ArchiveFormat.Zip or ArchiveFormat.SevenZip, IsEncrypted: false });
 
     private bool CanExtract => _isArchiveMode || SelectedArchiveFile is not null;
 
@@ -789,10 +789,22 @@ public sealed class BrowseViewModel : ObservableObject
     {
         var query = _searchText.Trim();
         var filtering = query.Length > 0;
-        IEnumerable<EntryRow> rows = _allRows;
-        if (filtering)
+        IEnumerable<EntryRow> rows;
+        if (filtering && _isArchiveMode && _listing is not null)
         {
-            rows = rows.Where(r => r.Name.Contains(query, StringComparison.OrdinalIgnoreCase));
+            // Recursive search across every folder inside the archive.
+            rows = _listing.Entries
+                .Where(e => e.Name.Contains(query, StringComparison.OrdinalIgnoreCase) ||
+                            e.Key.Contains(query, StringComparison.OrdinalIgnoreCase))
+                .Select(EntryRow.FromArchive);
+        }
+        else if (filtering)
+        {
+            rows = _allRows.Where(r => r.Name.Contains(query, StringComparison.OrdinalIgnoreCase));
+        }
+        else
+        {
+            rows = _allRows;
         }
 
         var list = rows.ToList();
@@ -1496,7 +1508,7 @@ public sealed class BrowseViewModel : ObservableObject
                 return;
             }
 
-            if (_listing.Format != ArchiveFormat.Zip)
+            if (_listing.Format is not (ArchiveFormat.Zip or ArchiveFormat.SevenZip))
             {
                 _dialogs.ShowInfo($"Adding files to existing {ArchiveFormats.DisplayName(_listing.Format)} archives isn't supported yet.", "Add files");
                 return;

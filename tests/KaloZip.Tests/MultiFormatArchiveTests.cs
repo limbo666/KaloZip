@@ -358,4 +358,102 @@ public sealed class MultiFormatArchiveTests
         });
         Assert.Equal(data, File.ReadAllBytes(Path.Combine(extractDir, "random.bin")));
     }
+
+    [Fact]
+    public void GetSingleRootFolder_DetectsSingleRootAndRejectsUnsafe()
+    {
+        var single = new ArchiveListing
+        {
+            FilePath = "app.zip",
+            Format = ArchiveFormat.Zip,
+            Entries =
+            [
+                new ArchiveEntry { Key = "MyApp/readme.txt", Name = "readme.txt" },
+                new ArchiveEntry { Key = "MyApp/bin/run.exe", Name = "run.exe" },
+            ],
+        };
+        Assert.Equal("MyApp", ArchiveService.GetSingleRootFolder(single));
+
+        var multi = new ArchiveListing
+        {
+            FilePath = "mixed.zip",
+            Format = ArchiveFormat.Zip,
+            Entries =
+            [
+                new ArchiveEntry { Key = "MyApp/readme.txt", Name = "readme.txt" },
+                new ArchiveEntry { Key = "loose.txt", Name = "loose.txt" },
+            ],
+        };
+        Assert.Null(ArchiveService.GetSingleRootFolder(multi));
+
+        var traversal = new ArchiveListing
+        {
+            FilePath = "evil.zip",
+            Format = ArchiveFormat.Zip,
+            Entries =
+            [
+                new ArchiveEntry { Key = "../evil/payload.txt", Name = "payload.txt" },
+            ],
+        };
+        Assert.Null(ArchiveService.GetSingleRootFolder(traversal));
+    }
+
+    [SevenZipFact]
+    public async Task SevenZip_AddAndDeleteEntries_RoundTrip()
+    {
+        using var ws = new TempWorkspace();
+        var f1 = ws.WriteFile("first.txt", "first 7z file");
+        var f2 = ws.WriteFile("second.txt", "second 7z file");
+        var archive = ws.PathOf("mutable.7z");
+
+        await _service.CreateAsync(archive, [f1], new AddOptions
+        {
+            Format = ArchiveFormat.SevenZip,
+            Compression = CompressionPreset.Normal,
+            Solid = false,
+        });
+
+        await _service.AddEntriesAsync(archive, [f2]);
+        var afterAdd = await _service.ListAsync(archive);
+        Assert.Contains(afterAdd.Entries, e => e.Name == "first.txt");
+        Assert.Contains(afterAdd.Entries, e => e.Name == "second.txt");
+
+        await _service.DeleteEntriesAsync(archive, ["first.txt"]);
+        var afterDel = await _service.ListAsync(archive);
+        Assert.DoesNotContain(afterDel.Entries, e => e.Name == "first.txt");
+        Assert.Contains(afterDel.Entries, e => e.Name == "second.txt");
+
+        var test = await _service.TestAsync(archive);
+        Assert.True(test.IsOk);
+    }
+
+    [SevenZipFact]
+    public async Task MultiSelect_FilesAndFolders_CreateZipAnd7z_RoundTrip()
+    {
+        using var ws = new TempWorkspace();
+        var f1 = ws.WriteFile("alpha.txt", "alpha content");
+        var f2 = ws.WriteFile("beta.txt", "beta content");
+        ws.WriteFile("folder/gamma.txt", "gamma content");
+        var dir = ws.PathOf("src", "folder");
+
+        string[] sources = [f1, f2, dir];
+
+        // ZIP multi-file + folder
+        var zip = ws.PathOf("multi.zip");
+        await _service.CreateAsync(zip, sources, new AddOptions { Format = ArchiveFormat.Zip, Compression = CompressionPreset.Normal });
+        var zipList = await _service.ListAsync(zip);
+        Assert.Contains(zipList.Entries, e => e.Name == "alpha.txt");
+        Assert.Contains(zipList.Entries, e => e.Name == "beta.txt");
+        Assert.Contains(zipList.Entries, e => e.Key.EndsWith("gamma.txt", StringComparison.OrdinalIgnoreCase));
+        Assert.True((await _service.TestAsync(zip)).IsOk);
+
+        // 7Z multi-file + folder
+        var seven = ws.PathOf("multi.7z");
+        await _service.CreateAsync(seven, sources, new AddOptions { Format = ArchiveFormat.SevenZip, Compression = CompressionPreset.Normal });
+        var sevenList = await _service.ListAsync(seven);
+        Assert.Contains(sevenList.Entries, e => e.Name == "alpha.txt");
+        Assert.Contains(sevenList.Entries, e => e.Name == "beta.txt");
+        Assert.Contains(sevenList.Entries, e => e.Key.EndsWith("gamma.txt", StringComparison.OrdinalIgnoreCase));
+        Assert.True((await _service.TestAsync(seven)).IsOk);
+    }
 }

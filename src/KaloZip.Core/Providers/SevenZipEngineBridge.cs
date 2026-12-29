@@ -387,6 +387,151 @@ public static class SevenZipEngineBridge
         return stdout.Trim();
     }
 
+    internal static async Task AddEntriesAsync(
+        string archivePath,
+        IReadOnlyList<string> sourcePaths,
+        CompressionPreset compression,
+        string? password,
+        IProgress<OperationProgress>? progress,
+        CancellationToken ct)
+    {
+        var exe = FindExecutable()
+                  ?? throw new ArchiveException("KaloZip's bundled compression engine (engine\\7z.exe) is missing.");
+
+        var fullPath = Path.GetFullPath(archivePath);
+        var sources = sourcePaths
+            .Where(s => !string.IsNullOrWhiteSpace(s))
+            .Select(Path.GetFullPath)
+            .ToList();
+        if (sources.Count == 0)
+        {
+            throw new ArchiveException("There is nothing to add. Pick at least one file or folder.");
+        }
+
+        foreach (var src in sources)
+        {
+            if (!File.Exists(src) && !Directory.Exists(src))
+            {
+                throw new ArchiveException($"KaloZip can't find '{src}'.");
+            }
+        }
+
+        var startInfo = new ProcessStartInfo(exe)
+        {
+            RedirectStandardOutput = true,
+            RedirectStandardError = true,
+            UseShellExecute = false,
+            CreateNoWindow = true,
+        };
+        startInfo.ArgumentList.Add("a");
+        startInfo.ArgumentList.Add($"-mx={MapLevel(compression)}");
+        startInfo.ArgumentList.Add("-y");
+        if (!string.IsNullOrEmpty(password))
+        {
+            startInfo.ArgumentList.Add($"-p{password}");
+        }
+
+        startInfo.ArgumentList.Add(fullPath);
+        foreach (var src in sources)
+        {
+            startInfo.ArgumentList.Add(src);
+        }
+
+        await RunSimpleAsync(startInfo, "add files to", fullPath, progress, ct).ConfigureAwait(false);
+    }
+
+    internal static async Task DeleteEntriesAsync(
+        string archivePath,
+        IReadOnlyCollection<string> entryKeys,
+        string? password,
+        IProgress<OperationProgress>? progress,
+        CancellationToken ct)
+    {
+        var exe = FindExecutable()
+                  ?? throw new ArchiveException("KaloZip's bundled compression engine (engine\\7z.exe) is missing.");
+
+        var fullPath = Path.GetFullPath(archivePath);
+        var keys = entryKeys
+            .Select(ArchivePathHelper.NormalizeKey)
+            .Where(k => k.Length > 0)
+            .ToList();
+        if (keys.Count == 0)
+        {
+            return;
+        }
+
+        var startInfo = new ProcessStartInfo(exe)
+        {
+            RedirectStandardOutput = true,
+            RedirectStandardError = true,
+            UseShellExecute = false,
+            CreateNoWindow = true,
+        };
+        startInfo.ArgumentList.Add("d");
+        startInfo.ArgumentList.Add("-y");
+        if (!string.IsNullOrEmpty(password))
+        {
+            startInfo.ArgumentList.Add($"-p{password}");
+        }
+
+        startInfo.ArgumentList.Add(fullPath);
+        foreach (var key in keys)
+        {
+            startInfo.ArgumentList.Add(key);
+        }
+
+        await RunSimpleAsync(startInfo, "delete entries from", fullPath, progress, ct).ConfigureAwait(false);
+    }
+
+    private static async Task RunSimpleAsync(
+        ProcessStartInfo startInfo,
+        string action,
+        string fullPath,
+        IProgress<OperationProgress>? progress,
+        CancellationToken ct)
+    {
+        using var process = new Process { StartInfo = startInfo };
+        if (!process.Start())
+        {
+            throw new ArchiveException($"KaloZip couldn't start the engine to {action} this archive.");
+        }
+
+        using var reg = ct.Register(() =>
+        {
+            try
+            {
+                if (!process.HasExited)
+                {
+                    process.Kill(entireProcessTree: true);
+                }
+            }
+            catch
+            {
+                // Already exited.
+            }
+        });
+
+        var stderrTask = process.StandardError.ReadToEndAsync(ct);
+        _ = await process.StandardOutput.ReadToEndAsync(ct).ConfigureAwait(false);
+        var stderr = await stderrTask.ConfigureAwait(false);
+        await process.WaitForExitAsync(ct).ConfigureAwait(false);
+
+        if (process.ExitCode != 0)
+        {
+            var msg = stderr.Trim();
+            throw new ArchiveException(string.IsNullOrEmpty(msg)
+                ? $"Couldn't {action} '{Path.GetFileName(fullPath)}' (engine exit {process.ExitCode})."
+                : $"Couldn't {action} '{Path.GetFileName(fullPath)}': {msg}");
+        }
+
+        progress?.Report(new OperationProgress
+        {
+            CurrentItem = Path.GetFileName(fullPath),
+            ItemsDone = 100,
+            ItemsTotal = 100,
+        });
+    }
+
     private static int MapLevel(CompressionPreset preset) => preset switch
     {
         CompressionPreset.Store => 0,

@@ -118,8 +118,15 @@
                              IsEnabled="{Binding IsZipSelected}"
                              Text="{Binding Comment, UpdateSourceTrigger=PropertyChanged}"/>
 
-                    <CheckBox Grid.Row="4" Grid.Column="1" Margin="0,12,0,0" Content="Open the archive when it's done"
-                              IsChecked="{Binding OpenAfterCreate}" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                    <StackPanel Grid.Row="4" Grid.Column="1" Margin="0,12,0,0">
+                        <CheckBox Content="Open the archive when it's done"
+                                  IsChecked="{Binding OpenAfterCreate}"/>
+                        <CheckBox Margin="0,8,0,0" Content="Test archive after creating"
+                                  IsChecked="{Binding TestAfterCreate}"/>
+                        <CheckBox Margin="0,8,0,0" Content="Delete source files after archiving (Recycle Bin)"
+                                  IsChecked="{Binding DeleteSourcesAfterCreate}"
+                                  ToolTip="Only runs after the archive is verified OK with an integrity test."/>
+                    </StackPanel>
                 </Grid>
             </TabItem>
         </TabControl>
