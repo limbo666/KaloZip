@@ -29,6 +29,18 @@ No external 7-Zip installation is required — KaloZip ships with a separate, re
 
 ---
 
+## Screenshots
+
+| Standard Toolbar (RAR Archive) | Double-Height Toolbar (7Z Archive) |
+| :---: | :---: |
+| ![Standard toolbar](docs/images/browse_standard.png) | ![Double-height toolbar](docs/images/browse_large.png) |
+
+| Dark Theme — Tabbed Settings & Toolbar Customization | Extract Dialog |
+| :---: | :---: |
+| ![Dark theme Settings](docs/images/settings_dark.png) | ![Extract dialog](docs/images/extract_dialog.png) |
+
+---
+
 ## Key Features (v0.3.7.1)
 
 - **Multi-Format Archive Support (Built-In & Standalone):**
