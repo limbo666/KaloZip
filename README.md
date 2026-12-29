@@ -31,13 +31,13 @@ No external 7-Zip installation is required — KaloZip ships with a separate, re
 
 ## Screenshots
 
-| Standard Toolbar (RAR Archive) | Double-Height Toolbar (7Z Archive) |
+| Home Screen (v0.3.8.1 — Light Theme) | Browse — Standard Toolbar (Light Theme) |
 | :---: | :---: |
-| ![Standard toolbar](docs/images/browse_standard.png) | ![Double-height toolbar](docs/images/browse_large.png) |
+| ![Home screen](docs/images/home.png) | ![Standard toolbar](docs/images/browse_standard.png) |
 
-| Dark Theme — Tabbed Settings & Toolbar Customization | Extract Dialog |
+| Browse — Double-Height Toolbar (Dark Theme) | Dark Theme — Tabbed Settings & Toolbar Customization |
 | :---: | :---: |
-| ![Dark theme Settings](docs/images/settings_dark.png) | ![Extract dialog](docs/images/extract_dialog.png) |
+| ![Double-height toolbar dark](docs/images/browse_large.png) | ![Dark theme Settings](docs/images/settings_dark.png) |
 
 ---
 
