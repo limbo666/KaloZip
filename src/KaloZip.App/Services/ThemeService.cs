@@ -21,13 +21,38 @@ public static class ThemeService
 
     public static bool IsDark { get; private set; }
 
+    public static readonly string[] ValidThemes =
+    [
+        "Light",
+        "LightSlate",
+        "LightSand",
+        "Dark",
+        "DarkMidnight",
+        "DarkForest",
+        "System",
+    ];
+
     public static void Apply(string? theme)
     {
-        CurrentTheme = theme is "Dark" or "Light" or "System" ? theme : "Light";
+        CurrentTheme = theme is not null && ValidThemes.Contains(theme, StringComparer.Ordinal)
+            ? theme
+            : "Light";
+
+        var dictionaryPath = CurrentTheme switch
+        {
+            "LightSlate" => "Themes/LightSlate.xaml",
+            "LightSand" => "Themes/LightSand.xaml",
+            "Dark" => "Themes/Dark.xaml",
+            "DarkMidnight" => "Themes/DarkMidnight.xaml",
+            "DarkForest" => "Themes/DarkForest.xaml",
+            "System" => IsSystemDark() ? "Themes/Dark.xaml" : "Themes/Light.xaml",
+            _ => "Themes/Light.xaml",
+        };
+
         IsDark = CurrentTheme switch
         {
-            "Dark" => true,
-            "Light" => false,
+            "Dark" or "DarkMidnight" or "DarkForest" => true,
+            "Light" or "LightSlate" or "LightSand" => false,
             _ => IsSystemDark(),
         };
 
@@ -36,14 +61,14 @@ public static class ThemeService
         {
             var dictionary = new ResourceDictionary
             {
-                Source = new Uri(IsDark ? "Themes/Dark.xaml" : "Themes/Light.xaml", UriKind.Relative),
+                Source = new Uri(dictionaryPath, UriKind.Relative),
             };
 
             var merged = app.Resources.MergedDictionaries;
             var existing = merged.FirstOrDefault(d =>
                 d.Source is not null &&
-                (d.Source.OriginalString.EndsWith("Themes/Light.xaml", StringComparison.OrdinalIgnoreCase) ||
-                 d.Source.OriginalString.EndsWith("Themes/Dark.xaml", StringComparison.OrdinalIgnoreCase)));
+                d.Source.OriginalString.StartsWith("Themes/", StringComparison.OrdinalIgnoreCase) &&
+                !d.Source.OriginalString.EndsWith("Themes/Controls.xaml", StringComparison.OrdinalIgnoreCase));
 
             if (existing is not null)
             {

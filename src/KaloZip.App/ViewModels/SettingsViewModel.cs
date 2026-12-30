@@ -4,20 +4,57 @@ using KaloZip.Core.Models;
 
 namespace KaloZip.App.ViewModels;
 
-/// <summary>Backs the redesigned tabbed Settings window.</summary>
+/// <summary>Selectable swatch item shown in the Settings archive-icon picker.</summary>
+public sealed class ArchiveIconItemViewModel : ObservableObject
+{
+    private bool _isSelected;
+
+    public ArchiveIconItemViewModel(ArchiveIconOption option)
+    {
+        Key = option.Key;
+        Label = option.Label;
+        PreviewUri = option.PreviewUri;
+    }
+
+    public string Key { get; }
+
+    public string Label { get; }
+
+    public string PreviewUri { get; }
+
+    public bool IsSelected
+    {
+        get => _isSelected;
+        set => SetProperty(ref _isSelected, value);
+    }
+}
+
+/// <summary>Backs the redesigned 4-tab Settings window.</summary>
 public sealed class SettingsViewModel : ObservableObject
 {
     private readonly SettingsService _settings;
     private string? _recentMessage;
 
     private int _themeIndex;
+    private int _formatIndex;
     private int _compressionIndex;
     private bool _openFolderAfterExtract;
     private bool _confirmBeforeDelete;
+    private bool _openAfterQuickZip;
+    private bool _muteSuccessMessages;
     private bool _largeToolbarButtons;
-    private bool _contextMenuEnabled;
-    private bool _fileAssociationsEnabled;
 
+    // Individual Windows Explorer integration options.
+    private bool _menuOpenWith;
+    private bool _menuExtractHere;
+    private bool _menuExtractTo;
+    private bool _menuAddToArchive;
+    private bool _menuQuickZip;
+    private bool _menuDragDropExtract;
+    private bool _fileAssociationsEnabled;
+    private string _selectedArchiveIcon;
+
+    // Customizable Browse toolbar buttons.
     private bool _showAdd;
     private bool _showExtract;
     private bool _showExtractTo;
@@ -32,10 +69,18 @@ public sealed class SettingsViewModel : ObservableObject
     public SettingsViewModel(SettingsService settings)
     {
         _settings = settings;
-        _themeIndex = settings.Current.Theme switch
+        _themeIndex = Array.IndexOf(ThemeService.ValidThemes, settings.Current.Theme);
+        if (_themeIndex < 0)
         {
-            "Dark" => 1,
-            "System" => 2,
+            _themeIndex = 0;
+        }
+
+        _formatIndex = settings.Current.DefaultFormat switch
+        {
+            "SevenZip" => 1,
+            "Tar" => 2,
+            "GZip" => 3,
+            "BZip2" => 4,
             _ => 0,
         };
         _compressionIndex = settings.Current.DefaultCompression switch
@@ -47,9 +92,26 @@ public sealed class SettingsViewModel : ObservableObject
         };
         _openFolderAfterExtract = settings.Current.OpenFolderAfterExtract;
         _confirmBeforeDelete = settings.Current.ConfirmBeforeDelete;
+        _openAfterQuickZip = settings.Current.OpenAfterQuickZip;
+        _muteSuccessMessages = settings.Current.MuteSuccessMessages;
         _largeToolbarButtons = settings.Current.LargeToolbarButtons;
-        _contextMenuEnabled = ShellIntegrationService.IsContextMenuEnabled;
+
+        // Read actual live HKCU registration state so Settings always reflects reality.
+        _menuOpenWith = ShellIntegrationService.IsOpenWithEnabled;
+        _menuExtractHere = ShellIntegrationService.IsExtractHereEnabled;
+        _menuExtractTo = ShellIntegrationService.IsExtractToEnabled;
+        _menuAddToArchive = ShellIntegrationService.IsAddToArchiveEnabled;
+        _menuQuickZip = ShellIntegrationService.IsQuickZipEnabled;
+        _menuDragDropExtract = ShellIntegrationService.IsDragDropExtractEnabled;
         _fileAssociationsEnabled = ShellIntegrationService.AreFileAssociationsEnabled;
+        _selectedArchiveIcon = ShellIntegrationService.SanitizeArchiveIconKey(settings.Current.ArchiveIcon);
+
+        ArchiveIcons = ShellIntegrationService.ArchiveIconChoices
+            .Select(opt => new ArchiveIconItemViewModel(opt)
+            {
+                IsSelected = string.Equals(opt.Key, _selectedArchiveIcon, StringComparison.OrdinalIgnoreCase),
+            })
+            .ToList();
 
         var hidden = new HashSet<string>(settings.Current.HiddenToolbarButtons ?? new List<string>(), StringComparer.OrdinalIgnoreCase);
         _showAdd = !hidden.Contains("Add");
@@ -65,11 +127,34 @@ public sealed class SettingsViewModel : ObservableObject
 
         ClearRecentCommand = new RelayCommand(ClearRecent);
         ShowAllToolbarButtonsCommand = new RelayCommand(ShowAllToolbarButtons);
+        SelectAllContextMenusCommand = new RelayCommand(SelectAllContextMenus);
+        ClearAllContextMenusCommand = new RelayCommand(ClearAllContextMenus);
+        SelectArchiveIconCommand = new RelayCommand(p => SelectArchiveIcon(p as string));
     }
 
-    public IReadOnlyList<string> ThemeOptions { get; } = new[] { "Light", "Dark", "Follow Windows" };
+    public IReadOnlyList<string> ThemeOptions { get; } = new[]
+    {
+        "Light — Classic Crimson",
+        "Light — Cool Slate",
+        "Light — Warm Paper",
+        "Dark — Charcoal Crimson",
+        "Dark — Midnight Navy",
+        "Dark — Graphite Emerald",
+        "System — Follow Windows",
+    };
+
+    public IReadOnlyList<string> FormatOptions { get; } = new[]
+    {
+        "ZIP (*.zip)",
+        "7Z (*.7z)",
+        "TAR (*.tar)",
+        "GZIP (*.tar.gz)",
+        "BZIP2 (*.tar.bz2)",
+    };
 
     public IReadOnlyList<string> CompressionOptions { get; } = new[] { "Store", "Fast", "Normal", "Maximum" };
+
+    public IReadOnlyList<ArchiveIconItemViewModel> ArchiveIcons { get; }
 
     public int ThemeIndex
     {
@@ -81,6 +166,12 @@ public sealed class SettingsViewModel : ObservableObject
                 OnPropertyChanged(nameof(ThemePreviewNote));
             }
         }
+    }
+
+    public int FormatIndex
+    {
+        get => _formatIndex;
+        set => SetProperty(ref _formatIndex, value);
     }
 
     public int CompressionIndex
@@ -101,22 +192,46 @@ public sealed class SettingsViewModel : ObservableObject
         set => SetProperty(ref _confirmBeforeDelete, value);
     }
 
+    public bool OpenAfterQuickZip
+    {
+        get => _openAfterQuickZip;
+        set => SetProperty(ref _openAfterQuickZip, value);
+    }
+
+    public bool MuteSuccessMessages
+    {
+        get => _muteSuccessMessages;
+        set => SetProperty(ref _muteSuccessMessages, value);
+    }
+
     public bool LargeToolbarButtons
     {
         get => _largeToolbarButtons;
         set => SetProperty(ref _largeToolbarButtons, value);
     }
 
-    public bool ContextMenuEnabled
-    {
-        get => _contextMenuEnabled;
-        set => SetProperty(ref _contextMenuEnabled, value);
-    }
+    public bool MenuOpenWith { get => _menuOpenWith; set => SetProperty(ref _menuOpenWith, value); }
+
+    public bool MenuExtractHere { get => _menuExtractHere; set => SetProperty(ref _menuExtractHere, value); }
+
+    public bool MenuExtractTo { get => _menuExtractTo; set => SetProperty(ref _menuExtractTo, value); }
+
+    public bool MenuAddToArchive { get => _menuAddToArchive; set => SetProperty(ref _menuAddToArchive, value); }
+
+    public bool MenuQuickZip { get => _menuQuickZip; set => SetProperty(ref _menuQuickZip, value); }
+
+    public bool MenuDragDropExtract { get => _menuDragDropExtract; set => SetProperty(ref _menuDragDropExtract, value); }
 
     public bool FileAssociationsEnabled
     {
         get => _fileAssociationsEnabled;
         set => SetProperty(ref _fileAssociationsEnabled, value);
+    }
+
+    public string SelectedArchiveIcon
+    {
+        get => _selectedArchiveIcon;
+        set => SetProperty(ref _selectedArchiveIcon, value);
     }
 
     public bool ShowAdd { get => _showAdd; set => SetProperty(ref _showAdd, value); }
@@ -139,13 +254,19 @@ public sealed class SettingsViewModel : ObservableObject
 
     public bool ShowTools { get => _showTools; set => SetProperty(ref _showTools, value); }
 
-    public string ThemePreviewNote => ThemeIndex == 2
+    public string ThemePreviewNote => _themeIndex == 6
         ? "KaloZip will follow the Windows app mode setting."
         : "The theme is applied when you click OK.";
 
     public RelayCommand ClearRecentCommand { get; }
 
     public RelayCommand ShowAllToolbarButtonsCommand { get; }
+
+    public RelayCommand SelectAllContextMenusCommand { get; }
+
+    public RelayCommand ClearAllContextMenusCommand { get; }
+
+    public RelayCommand SelectArchiveIconCommand { get; }
 
     public string? RecentMessage
     {
@@ -177,14 +298,40 @@ public sealed class SettingsViewModel : ObservableObject
         ShowAdd = ShowExtract = ShowExtractTo = ShowTest = ShowView = ShowRename = ShowDelete = ShowInfo = ShowComment = ShowTools = true;
     }
 
+    private void SelectAllContextMenus()
+    {
+        MenuOpenWith = MenuExtractHere = MenuExtractTo = MenuAddToArchive = MenuQuickZip = MenuDragDropExtract = true;
+    }
+
+    private void ClearAllContextMenus()
+    {
+        MenuOpenWith = MenuExtractHere = MenuExtractTo = MenuAddToArchive = MenuQuickZip = MenuDragDropExtract = false;
+    }
+
+    private void SelectArchiveIcon(string? key)
+    {
+        var safe = ShellIntegrationService.SanitizeArchiveIconKey(key);
+        SelectedArchiveIcon = safe;
+        foreach (var item in ArchiveIcons)
+        {
+            item.IsSelected = string.Equals(item.Key, safe, StringComparison.OrdinalIgnoreCase);
+        }
+    }
+
     public void Save()
     {
         var current = _settings.Current;
-        current.Theme = _themeIndex switch { 1 => "Dark", 2 => "System", _ => "Light" };
+        current.Theme = _themeIndex >= 0 && _themeIndex < ThemeService.ValidThemes.Length
+            ? ThemeService.ValidThemes[_themeIndex]
+            : "Light";
+        current.DefaultFormat = _formatIndex switch { 1 => "SevenZip", 2 => "Tar", 3 => "GZip", 4 => "BZip2", _ => "Zip" };
         current.DefaultCompression = _compressionIndex switch { 0 => "Store", 1 => "Fast", 3 => "Maximum", _ => "Normal" };
         current.OpenFolderAfterExtract = _openFolderAfterExtract;
         current.ConfirmBeforeDelete = _confirmBeforeDelete;
+        current.OpenAfterQuickZip = _openAfterQuickZip;
+        current.MuteSuccessMessages = _muteSuccessMessages;
         current.LargeToolbarButtons = _largeToolbarButtons;
+        current.ArchiveIcon = ShellIntegrationService.SanitizeArchiveIconKey(_selectedArchiveIcon);
 
         var hidden = new List<string>();
         if (!_showAdd) hidden.Add("Add");
@@ -200,8 +347,14 @@ public sealed class SettingsViewModel : ObservableObject
         current.HiddenToolbarButtons = hidden;
 
         _settings.Save();
-        ShellIntegrationService.SetContextMenu(_contextMenuEnabled);
-        ShellIntegrationService.SetFileAssociations(_fileAssociationsEnabled);
+        ShellIntegrationService.ApplyContextMenu(
+            _menuOpenWith,
+            _menuExtractHere,
+            _menuExtractTo,
+            _menuAddToArchive,
+            _menuQuickZip,
+            _menuDragDropExtract);
+        ShellIntegrationService.SetFileAssociations(_fileAssociationsEnabled, current.ArchiveIcon);
     }
 
     public CompressionPreset SelectedCompression => _compressionIndex switch

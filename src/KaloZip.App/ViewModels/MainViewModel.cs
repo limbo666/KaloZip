@@ -305,21 +305,23 @@ public sealed class MainViewModel : ObservableObject
 
         var (name, location) = SuggestArchiveTarget(sources);
         var defaultPreset = ParsePreset(_settings.Current.DefaultCompression);
+        var defaultFormat = ParseFormat(_settings.Current.DefaultFormat);
 
         string archivePath;
         AddOptions options;
         bool openAfter;
         bool testAfter = false;
         bool deleteSourcesAfter = false;
+        bool createSfx = false;
         if (quick)
         {
-            archivePath = MakeUniqueArchivePath(location, name);
-            options = new AddOptions { Format = ArchiveFormat.Zip, Compression = defaultPreset };
-            openAfter = true;
+            archivePath = MakeUniqueArchivePath(location, name, FormatExtension(defaultFormat));
+            options = new AddOptions { Format = defaultFormat, Compression = defaultPreset };
+            openAfter = _settings.Current.OpenAfterQuickZip;
         }
         else
         {
-            var dialogViewModel = new AddToArchiveViewModel(sources, name, location, defaultPreset);
+            var dialogViewModel = new AddToArchiveViewModel(sources, name, location, defaultPreset, defaultFormat);
             if (!_dialogs.ShowAddDialog(dialogViewModel))
             {
                 return;
@@ -330,16 +332,59 @@ public sealed class MainViewModel : ObservableObject
             openAfter = dialogViewModel.OpenAfterCreate;
             testAfter = dialogViewModel.TestAfterCreate;
             deleteSourcesAfter = dialogViewModel.DeleteSourcesAfterCreate;
+            createSfx = dialogViewModel.ResultCreateSfx;
         }
+
+        var workingArchivePath = createSfx
+            ? archivePath + ".kztmp.7z"
+            : archivePath;
 
         var outcome = await ProgressWindow.RunAsync(
             Application.Current?.MainWindow,
-            "Creating archive",
+            createSfx ? "Creating SFX archive" : "Creating archive",
             "Compressing",
             async (progress, ct) =>
             {
-                await _archive.CreateAsync(archivePath, sources, options, progress, ct);
-                return true;
+                try
+                {
+                    await _archive.CreateAsync(workingArchivePath, sources, options, progress, ct);
+                    if (createSfx)
+                    {
+                        var stubPath = SfxMakerWindow.FindDefaultStub()
+                            ?? throw new ArchiveException("KaloZip's bundled SFX stub (engine\\7z.sfx) is missing.");
+                        using var target = new FileStream(archivePath, FileMode.Create, FileAccess.Write, FileShare.None, 128 * 1024);
+                        using (var stubStream = File.OpenRead(stubPath))
+                        {
+                            await stubStream.CopyToAsync(target, ct);
+                        }
+
+                        using (var archiveStream = File.OpenRead(workingArchivePath))
+                        {
+                            await archiveStream.CopyToAsync(target, ct);
+                        }
+                    }
+
+                    return true;
+                }
+                finally
+                {
+                    if (createSfx)
+                    {
+                        try
+                        {
+                            if (File.Exists(workingArchivePath))
+                            {
+                                File.Delete(workingArchivePath);
+                            }
+                        }
+                        catch (IOException)
+                        {
+                        }
+                        catch (UnauthorizedAccessException)
+                        {
+                        }
+                    }
+                }
             });
 
         if (outcome.WasCancelled)
@@ -383,7 +428,7 @@ public sealed class MainViewModel : ObservableObject
                 return;
             }
 
-            if (testAfter && !deleteSourcesAfter)
+            if (testAfter && !deleteSourcesAfter && !_settings.Current.MuteSuccessMessages)
             {
                 _dialogs.ShowInfo($"No errors found in '{Path.GetFileName(verifiedArchivePath)}'.", "Archive verified");
             }
@@ -409,10 +454,13 @@ public sealed class MainViewModel : ObservableObject
                 }
             }
 
-            var note = skipped > 0
-                ? $"Moved {deleted:N0} source item(s) to Recycle Bin ({skipped:N0} couldn't be removed)."
-                : $"Archive verified OK. Moved {deleted:N0} source item(s) to Recycle Bin.";
-            _dialogs.ShowInfo(note, "Sources moved");
+            if (skipped > 0 || !_settings.Current.MuteSuccessMessages)
+            {
+                var note = skipped > 0
+                    ? $"Moved {deleted:N0} source item(s) to Recycle Bin ({skipped:N0} couldn't be removed)."
+                    : $"Archive verified OK. Moved {deleted:N0} source item(s) to Recycle Bin.";
+                _dialogs.ShowInfo(note, "Sources moved");
+            }
         }
 
         _settings.AddRecent(verifiedArchivePath);
@@ -420,7 +468,23 @@ public sealed class MainViewModel : ObservableObject
 
         if (openAfter)
         {
-            await OpenArchiveAsync(verifiedArchivePath);
+            if (createSfx)
+            {
+                if (!_settings.Current.MuteSuccessMessages)
+                {
+                    _dialogs.ShowInfo($"Created self-extracting archive:\n{verifiedArchivePath}", "SFX created");
+                }
+
+                var folder = Path.GetDirectoryName(verifiedArchivePath);
+                if (!string.IsNullOrEmpty(folder) && Directory.Exists(folder))
+                {
+                    ShellHelper.OpenFolder(folder);
+                }
+            }
+            else
+            {
+                await OpenArchiveAsync(verifiedArchivePath);
+            }
         }
     }
 
@@ -531,7 +595,9 @@ public sealed class MainViewModel : ObservableObject
 
     public async Task HandleDropAsync(string[] paths)
     {
-        var existing = paths.Where(p => File.Exists(p) || Directory.Exists(p)).ToList();
+        var existing = paths
+            .Where(p => !BrowseViewModel.IsDragStagePath(p) && (File.Exists(p) || Directory.Exists(p)))
+            .ToList();
         if (existing.Count == 0)
         {
             return;
@@ -646,11 +712,16 @@ public sealed class MainViewModel : ObservableObject
 
                 if (sameParent && !string.IsNullOrEmpty(commonParent))
                 {
-                    var leaf = new DirectoryInfo(commonParent).Name;
-                    var grandParent = Path.GetDirectoryName(commonParent);
-                    if (!string.IsNullOrEmpty(leaf) && !string.IsNullOrEmpty(grandParent))
+                    var trimmed = commonParent.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+                    if (trimmed.Length == 2 && trimmed[1] == ':')
                     {
-                        return (leaf, grandParent);
+                        return ($"Drive_{char.ToUpperInvariant(trimmed[0])}", trimmed + Path.DirectorySeparatorChar);
+                    }
+
+                    var leaf = new DirectoryInfo(commonParent).Name;
+                    if (!string.IsNullOrEmpty(leaf))
+                    {
+                        return (leaf, commonParent);
                     }
                 }
             }
@@ -687,23 +758,41 @@ public sealed class MainViewModel : ObservableObject
         return ("Archive", fallback);
     }
 
-    private static string MakeUniqueArchivePath(string location, string name)
+    private static string MakeUniqueArchivePath(string location, string name, string extension = ".zip")
     {
         if (string.IsNullOrWhiteSpace(name))
         {
             name = "Archive";
         }
 
-        var candidate = Path.Combine(location, name + ".zip");
+        var candidate = Path.Combine(location, name + extension);
         var counter = 2;
         while (File.Exists(candidate) || Directory.Exists(candidate))
         {
-            candidate = Path.Combine(location, $"{name}_{counter}.zip");
+            candidate = Path.Combine(location, $"{name}_{counter}{extension}");
             counter++;
         }
 
         return candidate;
     }
+
+    private static ArchiveFormat ParseFormat(string? value) => value switch
+    {
+        "SevenZip" => ArchiveFormat.SevenZip,
+        "Tar" => ArchiveFormat.Tar,
+        "GZip" => ArchiveFormat.GZip,
+        "BZip2" => ArchiveFormat.BZip2,
+        _ => ArchiveFormat.Zip,
+    };
+
+    private static string FormatExtension(ArchiveFormat format) => format switch
+    {
+        ArchiveFormat.SevenZip => ".7z",
+        ArchiveFormat.Tar => ".tar",
+        ArchiveFormat.GZip => ".tar.gz",
+        ArchiveFormat.BZip2 => ".tar.bz2",
+        _ => ".zip",
+    };
 
     private static CompressionPreset ParsePreset(string? value) => value switch
     {

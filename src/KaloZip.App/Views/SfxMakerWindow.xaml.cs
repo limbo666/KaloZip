@@ -24,7 +24,7 @@ public partial class SfxMakerWindow : Window
         }
     }
 
-    private static string? FindDefaultStub()
+    internal static string? FindDefaultStub()
     {
         var baseDir = AppContext.BaseDirectory;
         foreach (var candidate in new[]

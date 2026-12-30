@@ -16,6 +16,8 @@
   <ItemGroup>
     <Resource Include="Assets\kalozip.ico" />
     <Resource Include="Assets\kalozip-logo.png" />
+    <Resource Include="Assets\ArchiveIcons\*.png" />
+    <EmbeddedResource Include="Assets\ArchiveIcons\*.ico" />
     <None Include="..\..\engine\*" Link="engine\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\KaloZip.ShellExt\KaloZipShellExt.dll" Link="KaloZipShellExt.dll" CopyToOutputDirectory="PreserveNewest" Condition="Exists('..\KaloZip.ShellExt\KaloZipShellExt.dll')" />
   </ItemGroup>

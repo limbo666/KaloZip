@@ -80,6 +80,13 @@
                     <ComboBox Grid.Row="5" Grid.Column="1" Margin="0,14,0,0" Style="{StaticResource ComboBoxStyle}"
                               ItemsSource="{Binding CompressionOptions}" SelectedIndex="{Binding CompressionIndex}"/>
                     <TextBlock Grid.Row="6" Grid.Column="1" Text="{Binding CompressionHint}" Foreground="{DynamicResource TextMutedBrush}" FontSize="11.5" Margin="2,5,0,0" TextWrapping="Wrap"/>
+
+                    <CheckBox Grid.Row="7" Grid.Column="1" Margin="0,12,0,0"
+                              Content="Create SFX archive (self-extracting .exe)"
+                              IsChecked="{Binding CreateSfx}"
+                              Visibility="{Binding IsSevenZipSelected, Converter={StaticResource BoolToVisibilityConverter}}"
+                              IsEnabled="{Binding CanCreateSfx}"
+                              ToolTip="Creates a standalone Windows executable (.exe) that extracts itself without needing KaloZip."/>
                 </Grid>
             </TabItem>
 

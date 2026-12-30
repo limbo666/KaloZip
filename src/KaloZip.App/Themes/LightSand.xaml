@@ -1,0 +1,31 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!--
+        KaloZip Light — Warm Paper: soft linen surfaces with a calm forest-teal accent (#0F766E).
+    -->
+    <SolidColorBrush x:Key="WindowBackgroundBrush" Color="#F5F2EB"/>
+    <SolidColorBrush x:Key="SurfaceBrush" Color="#FFFDF9"/>
+    <SolidColorBrush x:Key="SurfaceAltBrush" Color="#FAF7F0"/>
+    <SolidColorBrush x:Key="SurfaceHoverBrush" Color="#EFEBE1"/>
+    <SolidColorBrush x:Key="SurfacePressedBrush" Color="#E5DFD2"/>
+    <SolidColorBrush x:Key="BorderBrush" Color="#E2DDD1"/>
+    <SolidColorBrush x:Key="BorderStrongBrush" Color="#CEC7B7"/>
+    <SolidColorBrush x:Key="TextPrimaryBrush" Color="#26231D"/>
+    <SolidColorBrush x:Key="TextSecondaryBrush" Color="#5F594C"/>
+    <SolidColorBrush x:Key="TextMutedBrush" Color="#8C8575"/>
+    <SolidColorBrush x:Key="AccentBrush" Color="#0F766E"/>
+    <SolidColorBrush x:Key="AccentForegroundBrush" Color="#0B5F58"/>
+    <SolidColorBrush x:Key="AccentHoverBrush" Color="#0D665F"/>
+    <SolidColorBrush x:Key="AccentPressedBrush" Color="#0A524C"/>
+    <SolidColorBrush x:Key="AccentSoftBrush" Color="#E6F4F2"/>
+    <SolidColorBrush x:Key="AccentTextBrush" Color="#FFFFFF"/>
+    <SolidColorBrush x:Key="DangerBrush" Color="#B42318"/>
+    <SolidColorBrush x:Key="DangerSoftBrush" Color="#FDECEB"/>
+    <SolidColorBrush x:Key="WarningBrush" Color="#A16207"/>
+    <SolidColorBrush x:Key="SuccessBrush" Color="#166534"/>
+    <SolidColorBrush x:Key="SelectionBrush" Color="#D1EAE6"/>
+    <SolidColorBrush x:Key="ScrollThumbBrush" Color="#CFC8B8"/>
+    <SolidColorBrush x:Key="ScrollThumbHoverBrush" Color="#B2A894"/>
+    <SolidColorBrush x:Key="BadgeBrush" Color="#EDE8DC"/>
+    <SolidColorBrush x:Key="TrackBrush" Color="#E7E1D4"/>
+</ResourceDictionary>

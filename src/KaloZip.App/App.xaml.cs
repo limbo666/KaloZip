@@ -15,7 +15,7 @@ public partial class App : Application
         var settings = new SettingsService();
         settings.Load();
         ThemeService.Apply(settings.Current.Theme);
-        ShellIntegrationService.RefreshRegisteredPaths();
+        ShellIntegrationService.RefreshRegisteredPaths(settings.Current.ArchiveIcon);
 
         var dialogs = new DialogService();
         var viewModel = new MainViewModel(settings, dialogs);
@@ -46,14 +46,32 @@ public partial class App : Application
             }
 
             await viewModel.CreateArchiveAsync(targets, quick: quick);
+            if (!viewModel.IsBrowse)
+            {
+                Shutdown(0);
+                return;
+            }
+
             window.Show();
             return;
         }
 
         if (e.Args.Length > 0)
         {
+            var flag = e.Args[0];
+            var isHeadlessExtract =
+                string.Equals(flag, "--extract-here", StringComparison.OrdinalIgnoreCase) ||
+                string.Equals(flag, "--extract-to", StringComparison.OrdinalIgnoreCase) ||
+                string.Equals(flag, "--extract-to-sub", StringComparison.OrdinalIgnoreCase);
+
             // Load the target archive/folder BEFORE showing MainWindow so HomeView never flashes.
             await RunLaunchAsync(viewModel, e.Args);
+
+            if (isHeadlessExtract && !viewModel.IsBrowse)
+            {
+                Shutdown(0);
+                return;
+            }
         }
 
         window.Show();

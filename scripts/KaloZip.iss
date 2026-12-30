@@ -45,7 +45,8 @@ Name: "contextmenu"; Description: "Add KaloZip to Windows Explorer right-click &
 Name: "fileassoc"; Description: "Associate common archive types (.zip, .7z, .rar, .tar…) with KaloZip"; GroupDescription: "Windows integration:"; Flags: unchecked
 
 [Files]
-Source: "{#PortableDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "{#PortableDir}\*"; DestDir: "{app}"; Excludes: "KaloZipShellExt.dll"; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "{#PortableDir}\KaloZipShellExt.dll"; DestDir: "{app}"; Flags: ignoreversion restartreplace uninsrestartdelete
 
 [Icons]
 Name: "{autoprograms}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"

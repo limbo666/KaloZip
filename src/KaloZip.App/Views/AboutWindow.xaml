@@ -148,16 +148,17 @@
                            Text="Remarks: Fully standalone &amp; portable — no external 7-Zip installation required. Supports Light, Dark and System themes, plus toggleable standard and double-height HaoZip / WinRAR style toolbar buttons. Built with .NET 8 and WPF."/>
             </Border>
 
-            <!-- Actions -->
-            <Grid>
-                <TextBlock x:Name="EngineStatusText" FontSize="11.5" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" MaxWidth="220"/>
+            <!-- Status & Actions (separate rows so status messages never overlap buttons) -->
+            <StackPanel>
+                <TextBlock x:Name="EngineStatusText" FontSize="11.5" Foreground="{DynamicResource TextMutedBrush}"
+                           TextWrapping="Wrap" Margin="0,0,0,10"/>
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                     <Button x:Name="CheckUpdatesButton" Content="Check updates" Style="{StaticResource SecondaryButtonStyle}" MinWidth="104" Click="OnCheckUpdates"/>
                     <Button Content="Copy info" Style="{StaticResource SecondaryButtonStyle}" MinWidth="82" Margin="6,0,0,0" Click="OnCopyInfo"/>
                     <Button Content="GitHub" Style="{StaticResource SecondaryButtonStyle}" MinWidth="72" Margin="6,0,0,0" Click="OnOpenRepo"/>
                     <Button Content="Close" Style="{StaticResource PrimaryButtonStyle}" MinWidth="78" Margin="6,0,0,0" IsDefault="True" IsCancel="True"/>
                 </StackPanel>
-            </Grid>
+            </StackPanel>
         </StackPanel>
     </StackPanel>
 </Window>

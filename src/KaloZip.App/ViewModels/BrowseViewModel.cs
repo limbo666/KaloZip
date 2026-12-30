@@ -1576,13 +1576,31 @@ public sealed class BrowseViewModel : ObservableObject
         await _shell.CreateArchiveAsync(sources, quick: false);
     }
 
+    private static readonly string DragStageRoot =
+        Path.GetFullPath(Path.Combine(Path.GetTempPath(), "KaloZip", "Drag")).TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar;
+
+    /// <summary>Returns true if <paramref name="path"/> points into KaloZip's temporary drag-out staging folder.</summary>
+    internal static bool IsDragStagePath(string path)
+    {
+        try
+        {
+            return Path.GetFullPath(path).StartsWith(DragStageRoot, StringComparison.OrdinalIgnoreCase);
+        }
+        catch (Exception ex) when (ex is ArgumentException or NotSupportedException or PathTooLongException)
+        {
+            return false;
+        }
+    }
+
     /// <summary>
     /// Handles files/folders dropped onto the Browse window.
-    /// In an editable ZIP archive, adds them into the current folder; otherwise opens the Add dialog.
+    /// In an editable ZIP or 7Z archive, adds them into the current folder; otherwise opens the Add dialog.
     /// </summary>
     public async Task HandleExternalDropAsync(IReadOnlyList<string> paths)
     {
-        var valid = paths.Where(p => File.Exists(p) || Directory.Exists(p)).ToList();
+        var valid = paths
+            .Where(p => !IsDragStagePath(p) && (File.Exists(p) || Directory.Exists(p)))
+            .ToList();
         if (valid.Count == 0)
         {
             return;
@@ -1590,7 +1608,7 @@ public sealed class BrowseViewModel : ObservableObject
 
         if (_isArchiveMode && _listing is not null && !string.IsNullOrEmpty(_archivePath))
         {
-            if (_listing.Format == ArchiveFormat.Zip && !_listing.IsEncrypted)
+            if (_listing.Format is ArchiveFormat.Zip or ArchiveFormat.SevenZip && !_listing.IsEncrypted)
             {
                 var archivePath = _archivePath;
                 var targetFolder = _currentArchiveFolder?.Key;
@@ -1631,7 +1649,7 @@ public sealed class BrowseViewModel : ObservableObject
             }
 
             _dialogs.ShowInfo(
-                $"This {ArchiveFormats.DisplayName(_listing.Format)} archive is read-only. You can drag items out of it to extract them, or drop files on an unencrypted ZIP to add them.",
+                $"This {ArchiveFormats.DisplayName(_listing.Format)} archive is read-only. You can drag items out of it to extract them, or drop files on an unencrypted ZIP or 7Z archive to add them.",
                 "Drag and drop");
             return;
         }
@@ -1643,7 +1661,7 @@ public sealed class BrowseViewModel : ObservableObject
     {
         get
         {
-            if (_isArchiveMode && _listing is { Format: ArchiveFormat.Zip, IsEncrypted: false })
+            if (_isArchiveMode && _listing is { Format: ArchiveFormat.Zip or ArchiveFormat.SevenZip, IsEncrypted: false })
             {
                 var folder = string.IsNullOrEmpty(_currentArchiveFolder?.Key) ? _listing.FileName : _currentArchiveFolder!.Key;
                 return $"Drop to add to {folder}";
@@ -1656,6 +1674,7 @@ public sealed class BrowseViewModel : ObservableObject
     /// <summary>
     /// Prepares file system paths for dragging selected rows out to Explorer / Desktop.
     /// In archive mode, extracts the selection to a temporary staging folder first.
+    /// Files are staged flat (no internal archive subfolders); folders keep only their own subtree.
     /// </summary>
     public async Task<string[]> PrepareDragOutPathsAsync(IReadOnlyList<EntryRow> rows)
     {
@@ -1686,45 +1705,76 @@ public sealed class BrowseViewModel : ObservableObject
         var stageRoot = Path.Combine(Path.GetTempPath(), "KaloZip", "Drag", Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(stageRoot);
 
-        var selectedKeys = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        foreach (var row in rows)
-        {
-            if (row.IsDirectory)
-            {
-                var prefix = row.Key.TrimEnd('/') + "/";
-                foreach (var entry in _listing.Entries.Where(e => e.Key.StartsWith(prefix, StringComparison.OrdinalIgnoreCase)))
-                {
-                    selectedKeys.Add(entry.Key);
-                }
-
-                selectedKeys.Add(row.Key);
-            }
-            else
-            {
-                selectedKeys.Add(row.Key);
-            }
-        }
-
         try
         {
-            await _archive.ExtractAsync(
-                _archivePath,
-                _listing,
-                selectedKeys,
-                new ExtractOptions
-                {
-                    DestinationDirectory = stageRoot,
-                    Password = password,
-                    Overwrite = OverwritePolicy.Overwrite,
-                    KeepPaths = true,
-                });
+            var fileRows = rows.Where(r => !r.IsDirectory).ToList();
+            var dirRows = rows.Where(r => r.IsDirectory).ToList();
+            var resultPaths = new List<string>();
 
-            // Return top-level items created inside the staging directory.
-            var items = Directory.GetFileSystemEntries(stageRoot);
-            if (items.Length > 0)
+            if (fileRows.Count > 0)
             {
-                return items;
+                var fileKeys = new HashSet<string>(fileRows.Select(r => r.Key), StringComparer.OrdinalIgnoreCase);
+                await _archive.ExtractAsync(
+                    _archivePath,
+                    _listing,
+                    fileKeys,
+                    new ExtractOptions
+                    {
+                        DestinationDirectory = stageRoot,
+                        Password = password,
+                        Overwrite = OverwritePolicy.Overwrite,
+                        KeepPaths = false,
+                    });
+
+                resultPaths.AddRange(Directory.GetFiles(stageRoot));
             }
+
+            if (dirRows.Count > 0)
+            {
+                var dirStage = fileRows.Count > 0 ? Path.Combine(stageRoot, "_dirs") : stageRoot;
+                Directory.CreateDirectory(dirStage);
+
+                var dirKeys = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                foreach (var row in dirRows)
+                {
+                    var prefix = row.Key.TrimEnd('/') + "/";
+                    foreach (var entry in _listing.Entries.Where(e => e.Key.StartsWith(prefix, StringComparison.OrdinalIgnoreCase)))
+                    {
+                        dirKeys.Add(entry.Key);
+                    }
+
+                    dirKeys.Add(row.Key);
+                }
+
+                await _archive.ExtractAsync(
+                    _archivePath,
+                    _listing,
+                    dirKeys,
+                    new ExtractOptions
+                    {
+                        DestinationDirectory = dirStage,
+                        Password = password,
+                        Overwrite = OverwritePolicy.Overwrite,
+                        KeepPaths = true,
+                    });
+
+                foreach (var row in dirRows)
+                {
+                    var relative = row.Key.Trim('/').Replace('/', Path.DirectorySeparatorChar);
+                    var candidate = Path.Combine(dirStage, relative);
+                    if (Directory.Exists(candidate))
+                    {
+                        resultPaths.Add(candidate);
+                    }
+                }
+
+                if (resultPaths.Count == 0)
+                {
+                    resultPaths.AddRange(Directory.GetFileSystemEntries(dirStage));
+                }
+            }
+
+            return resultPaths.ToArray();
         }
         catch (Exception ex)
         {
@@ -1737,7 +1787,9 @@ public sealed class BrowseViewModel : ObservableObject
     /// <summary>Handles files/folders dropped onto a node in the left Folders tree pane.</summary>
     public async Task HandleTreeDropAsync(TreeNode? targetNode, IReadOnlyList<string> paths)
     {
-        var valid = paths.Where(p => File.Exists(p) || Directory.Exists(p)).ToList();
+        var valid = paths
+            .Where(p => !IsDragStagePath(p) && (File.Exists(p) || Directory.Exists(p)))
+            .ToList();
         if (valid.Count == 0)
         {
             return;
@@ -1749,7 +1801,7 @@ public sealed class BrowseViewModel : ObservableObject
             return;
         }
 
-        if (_isArchiveMode && _listing is { Format: ArchiveFormat.Zip, IsEncrypted: false } && !string.IsNullOrEmpty(_archivePath))
+        if (_isArchiveMode && _listing is { Format: ArchiveFormat.Zip or ArchiveFormat.SevenZip, IsEncrypted: false } && !string.IsNullOrEmpty(_archivePath))
         {
             var targetFolder = targetNode is null || targetNode.IsRoot ? null : targetNode.LocationKey;
             var compression = Enum.TryParse<CompressionPreset>(_settings.Current.DefaultCompression, ignoreCase: true, out var parsed)
@@ -1847,6 +1899,16 @@ public sealed class BrowseViewModel : ObservableObject
                     Overwrite = OverwritePolicy.Overwrite,
                     KeepPaths = true,
                 });
+
+            if (!node.IsRoot && !string.IsNullOrEmpty(node.LocationKey))
+            {
+                var relative = node.LocationKey.Trim('/').Replace('/', Path.DirectorySeparatorChar);
+                var candidate = Path.Combine(stageRoot, relative);
+                if (Directory.Exists(candidate))
+                {
+                    return [candidate];
+                }
+            }
 
             return Directory.GetFileSystemEntries(stageRoot);
         }

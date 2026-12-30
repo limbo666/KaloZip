@@ -10,9 +10,20 @@ public sealed class AppSettings
 
     public string DefaultCompression { get; set; } = "Normal";
 
+    public string DefaultFormat { get; set; } = "Zip";
+
     public bool OpenFolderAfterExtract { get; set; } = true;
 
     public bool ConfirmBeforeDelete { get; set; } = true;
+
+    /// <summary>When true, Explorer "Add to ZIP (instant)" opens the finished archive in KaloZip.</summary>
+    public bool OpenAfterQuickZip { get; set; }
+
+    /// <summary>When true, hides informational success popups after creating archives or SFX files.</summary>
+    public bool MuteSuccessMessages { get; set; }
+
+    /// <summary>Key of the icon used for associated archive files (program icon stays kalozip.ico).</summary>
+    public string ArchiveIcon { get; set; } = "berry";
 
     /// <summary>When true, Browse toolbar uses double-height stacked icon buttons (HaoZip / WinRAR style).</summary>
     public bool LargeToolbarButtons { get; set; }
@@ -65,10 +76,16 @@ public sealed class SettingsService
 
         Current.Recent ??= new List<RecentEntry>();
         Current.HiddenToolbarButtons ??= new List<string>();
-        Current.Theme = Current.Theme is "Light" or "Dark" or "System" ? Current.Theme : "Light";
+        Current.Theme = ThemeService.ValidThemes.Contains(Current.Theme, StringComparer.Ordinal)
+            ? Current.Theme
+            : "Light";
         Current.DefaultCompression = Current.DefaultCompression is "Store" or "Fast" or "Normal" or "Maximum"
             ? Current.DefaultCompression
             : "Normal";
+        Current.DefaultFormat = Current.DefaultFormat is "Zip" or "SevenZip" or "Tar" or "GZip" or "BZip2"
+            ? Current.DefaultFormat
+            : "Zip";
+        Current.ArchiveIcon = ShellIntegrationService.SanitizeArchiveIconKey(Current.ArchiveIcon);
     }
 
     public void Save()

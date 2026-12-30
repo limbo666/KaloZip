@@ -4,6 +4,7 @@ using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using KaloZip.App.Services;
 using KaloZip.App.ViewModels;
+using KaloZip.App.Views;
 
 namespace KaloZip.App;
 
@@ -42,12 +43,25 @@ public partial class MainWindow : Window
 
     private void OnDragOver(object sender, DragEventArgs e)
     {
+        if (BrowseView.IsDraggingOut)
+        {
+            e.Effects = DragDropEffects.None;
+            e.Handled = true;
+            return;
+        }
+
         e.Effects = e.Data.GetDataPresent(DataFormats.FileDrop) ? DragDropEffects.Copy : DragDropEffects.None;
         e.Handled = true;
     }
 
     private async void OnDrop(object sender, DragEventArgs e)
     {
+        if (BrowseView.IsDraggingOut)
+        {
+            e.Handled = true;
+            return;
+        }
+
         if (e.Data.GetData(DataFormats.FileDrop) is string[] paths && paths.Length > 0)
         {
             e.Handled = true;

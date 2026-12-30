@@ -19,7 +19,9 @@ public partial class BrowseView : UserControl
     private ScrollViewer? _listScrollViewer;
     private Point _dragStartPoint;
     private Point _treeDragStartPoint;
-    private bool _isDraggingOut;
+
+    /// <summary>True while a drag-out operation started inside BrowseView is active (shared with MainWindow).</summary>
+    internal static bool IsDraggingOut { get; private set; }
 
     public BrowseView()
     {
@@ -259,7 +261,7 @@ public partial class BrowseView : UserControl
 
     private async void OnRowListMouseMove(object sender, MouseEventArgs e)
     {
-        if (_viewModel is null || _isDraggingOut || e.LeftButton != MouseButtonState.Pressed)
+        if (_viewModel is null || IsDraggingOut || e.LeftButton != MouseButtonState.Pressed)
         {
             return;
         }
@@ -291,7 +293,7 @@ public partial class BrowseView : UserControl
             return;
         }
 
-        _isDraggingOut = true;
+        IsDraggingOut = true;
         try
         {
             var paths = await _viewModel.PrepareDragOutPathsAsync(rows);
@@ -303,13 +305,21 @@ public partial class BrowseView : UserControl
         }
         finally
         {
-            _isDraggingOut = false;
+            IsDraggingOut = false;
         }
     }
 
     private void OnBrowseDragEnter(object sender, DragEventArgs e)
     {
-        if (_isDraggingOut || !e.Data.GetDataPresent(DataFormats.FileDrop))
+        if (IsDraggingOut)
+        {
+            DropOverlay.Visibility = Visibility.Collapsed;
+            e.Effects = DragDropEffects.None;
+            e.Handled = true;
+            return;
+        }
+
+        if (!e.Data.GetDataPresent(DataFormats.FileDrop))
         {
             return;
         }
@@ -322,8 +332,9 @@ public partial class BrowseView : UserControl
 
     private void OnBrowseDragOver(object sender, DragEventArgs e)
     {
-        if (_isDraggingOut)
+        if (IsDraggingOut)
         {
+            DropOverlay.Visibility = Visibility.Collapsed;
             e.Effects = DragDropEffects.None;
             e.Handled = true;
             return;
@@ -341,7 +352,13 @@ public partial class BrowseView : UserControl
     private async void OnBrowseDrop(object sender, DragEventArgs e)
     {
         DropOverlay.Visibility = Visibility.Collapsed;
-        if (_isDraggingOut || _viewModel is null)
+        if (IsDraggingOut)
+        {
+            e.Handled = true;
+            return;
+        }
+
+        if (_viewModel is null)
         {
             return;
         }
@@ -391,7 +408,7 @@ public partial class BrowseView : UserControl
 
     private async void OnTreeMouseMove(object sender, MouseEventArgs e)
     {
-        if (_viewModel is null || _isDraggingOut || e.LeftButton != MouseButtonState.Pressed)
+        if (_viewModel is null || IsDraggingOut || e.LeftButton != MouseButtonState.Pressed)
         {
             return;
         }
@@ -409,7 +426,7 @@ public partial class BrowseView : UserControl
             return;
         }
 
-        _isDraggingOut = true;
+        IsDraggingOut = true;
         try
         {
             var paths = await _viewModel.PrepareTreeDragOutPathsAsync(node);
@@ -420,13 +437,13 @@ public partial class BrowseView : UserControl
         }
         finally
         {
-            _isDraggingOut = false;
+            IsDraggingOut = false;
         }
     }
 
     private void OnTreeDragOver(object sender, DragEventArgs e)
     {
-        if (_isDraggingOut)
+        if (IsDraggingOut)
         {
             e.Effects = DragDropEffects.None;
             e.Handled = true;
@@ -439,7 +456,13 @@ public partial class BrowseView : UserControl
 
     private async void OnTreeDrop(object sender, DragEventArgs e)
     {
-        if (_isDraggingOut || _viewModel is null)
+        if (IsDraggingOut)
+        {
+            e.Handled = true;
+            return;
+        }
+
+        if (_viewModel is null)
         {
             return;
         }

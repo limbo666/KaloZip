@@ -1,5 +1,6 @@
 using System.IO;
 using KaloZip.App.Infrastructure;
+using KaloZip.App.Views;
 using KaloZip.Core.Models;
 using KaloZip.Core.Providers;
 
@@ -18,6 +19,7 @@ public sealed class AddToArchiveViewModel : ObservableObject
     private bool _encryptHeaders;
     private bool _solid = true;
     private string _volumeSize = "";
+    private bool _createSfx;
     private bool _openAfterCreate = true;
     private bool _testAfterCreate;
     private bool _deleteSourcesAfterCreate;
@@ -27,11 +29,20 @@ public sealed class AddToArchiveViewModel : ObservableObject
         IReadOnlyList<string> sources,
         string suggestedName,
         string suggestedLocation,
-        CompressionPreset defaultCompression)
+        CompressionPreset defaultCompression,
+        ArchiveFormat defaultFormat = ArchiveFormat.Zip)
     {
         _sources = sources;
         _archiveName = suggestedName;
         _location = suggestedLocation;
+        _formatIndex = defaultFormat switch
+        {
+            ArchiveFormat.SevenZip => 1,
+            ArchiveFormat.Tar => 2,
+            ArchiveFormat.GZip => 3,
+            ArchiveFormat.BZip2 => 4,
+            _ => 0,
+        };
         _compressionIndex = defaultCompression switch
         {
             CompressionPreset.Store => 0,
@@ -77,6 +88,13 @@ public sealed class AddToArchiveViewModel : ObservableObject
                 OnPropertyChanged(nameof(FormatHint));
                 OnPropertyChanged(nameof(IsSevenZipSelected));
                 OnPropertyChanged(nameof(IsZipSelected));
+                OnPropertyChanged(nameof(CanCreateSfx));
+                if (!IsSevenZipSelected && _createSfx)
+                {
+                    _createSfx = false;
+                    OnPropertyChanged(nameof(CreateSfx));
+                }
+
                 ErrorMessage = null;
                 RefreshPreview();
             }
@@ -86,6 +104,21 @@ public sealed class AddToArchiveViewModel : ObservableObject
     public bool IsSevenZipSelected => SelectedFormat == ArchiveFormat.SevenZip;
 
     public bool IsZipSelected => SelectedFormat == ArchiveFormat.Zip;
+
+    public bool CanCreateSfx => IsSevenZipSelected && SfxMakerWindow.FindDefaultStub() is not null;
+
+    public bool CreateSfx
+    {
+        get => _createSfx;
+        set
+        {
+            if (SetProperty(ref _createSfx, value))
+            {
+                ErrorMessage = null;
+                RefreshPreview();
+            }
+        }
+    }
 
     public static bool HasSevenZipEngine => SevenZipEngineBridge.IsAvailable;
 
@@ -100,7 +133,7 @@ public sealed class AddToArchiveViewModel : ObservableObject
 
     private string SelectedExtension => _formatIndex switch
     {
-        1 => ".7z",
+        1 => _createSfx ? ".exe" : ".7z",
         2 => ".tar",
         3 => ".tar.gz",
         4 => ".tar.bz2",
@@ -225,6 +258,8 @@ public sealed class AddToArchiveViewModel : ObservableObject
 
     public AddOptions ResultOptions { get; private set; } = new();
 
+    public bool ResultCreateSfx { get; private set; }
+
     public CompressionPreset SelectedCompression => _compressionIndex switch
     {
         0 => CompressionPreset.Store,
@@ -299,7 +334,23 @@ public sealed class AddToArchiveViewModel : ObservableObject
             return false;
         }
 
+        if (SelectedFormat == ArchiveFormat.SevenZip && _createSfx)
+        {
+            if (SfxMakerWindow.FindDefaultStub() is null)
+            {
+                ErrorMessage = "KaloZip's bundled SFX stub (engine\\7z.sfx) is missing.";
+                return false;
+            }
+
+            if (!string.IsNullOrWhiteSpace(_volumeSize))
+            {
+                ErrorMessage = "Self-extracting archives can't be split into volumes. Clear 'Split volume' or uncheck 'Create SFX archive'.";
+                return false;
+            }
+        }
+
         ResultArchivePath = archivePath;
+        ResultCreateSfx = SelectedFormat == ArchiveFormat.SevenZip && _createSfx;
         ResultOptions = new AddOptions
         {
             Format = SelectedFormat,
