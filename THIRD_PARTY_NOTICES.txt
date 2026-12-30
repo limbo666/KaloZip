@@ -44,20 +44,27 @@ Test-only packages (tests/KaloZip.Tests, not shipped)
   coverlet.collector 6.0.0         MIT          Copyright (c) Microsoft Corporation
 
 -------------------------------------------------------------------------------
-External tools referenced during development / testing (not redistributed)
+Bundled external engine (redistributed as separate, replaceable binaries)
 -------------------------------------------------------------------------------
 
-  7-Zip 26.06 (bundled replaceable engine in engine\7z.exe + engine\7z.dll)
+  7-Zip 26.06 (engine\7z.exe, engine\7z.dll, engine\7z.sfx, engine\7zCon.sfx)
     Project : https://www.7-zip.org/
     Licence : GNU LGPL-2.1-or-later with the unRAR restriction
               (full text included in engine\7-Zip-License.txt).
-    Kept as separate, replaceable binaries in KaloZip's engine\ folder so
-    KaloZip works completely standalone with no separate 7-Zip installation.
-    Corresponding source code is available at https://www.7-zip.org/download.html.
+    Notes   : Shipped unmodified as separate, replaceable binaries in engine\
+              and invoked out-of-process so KaloZip works completely standalone
+              without requiring a separate 7-Zip installation. Only RAR reading/
+              extraction is used, in accordance with the unRAR restriction.
+    Source  : Corresponding source code for 7-Zip 26.06 (7z2606-src) is
+              available at https://www.7-zip.org/download.html.
+
+-------------------------------------------------------------------------------
+System components referenced (not redistributed)
+-------------------------------------------------------------------------------
 
   Segoe Fluent Icons / Segoe MDL2 Assets
     Icon glyphs come from fonts that ship with Windows 10/11. No font files are
-    redistributed with KaloZip (see KaloZip_PLAN.txt, L3).
+    redistributed with KaloZip.
 
 -------------------------------------------------------------------------------
 Generated artwork
