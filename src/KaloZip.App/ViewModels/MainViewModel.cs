@@ -594,7 +594,9 @@ public sealed class MainViewModel : ObservableObject
 
         if (_settings.Current.OpenFolderAfterExtract)
         {
-            var openTarget = singleRoot is not null ? Path.Combine(parentDir, singleRoot) : destination;
+            var openTarget = forceSubfolder
+                ? destination
+                : (singleRoot is not null ? Path.Combine(parentDir, singleRoot) : destination);
             if (Directory.Exists(openTarget))
             {
                 ShellHelper.OpenFolder(openTarget);

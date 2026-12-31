@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-0.4.9.0-CC0A0A" alt="Version 0.4.9.0" />
+  <img src="https://img.shields.io/badge/version-0.4.9.2-CC0A0A" alt="Version 0.4.9.2" />
   <img src="https://img.shields.io/badge/platform-Windows%2010%2F11%20x64-1f6feb" alt="Windows x64" />
   <img src="https://img.shields.io/badge/built%20with-.NET%208%20WPF-555555" alt=".NET 8 WPF" />
   <img src="https://img.shields.io/badge/mode-Standalone%20%26%20Portable-2ea043" alt="Standalone & Portable" />
@@ -41,7 +41,7 @@ No external 7-Zip installation is required — KaloZip ships with a separate, re
 
 ---
 
-## Key Features (v0.4.9.0)
+## Key Features (v0.4.9.2)
 
 - **Multi-Format Archive Support (Built-In & Standalone):**
   - **Read, Browse, Test & Extract:** `ZIP`, `7Z`, `RAR` / `RAR5`, `TAR`, `GZIP` (`.gz`, `.tar.gz`, `.tgz`), `BZIP2` (`.bz2`, `.tar.bz2`, `.tbz2`), `XZ` (`.xz`, `.tar.xz`, `.txz`), `CAB`, `ISO` / `UDF`, `WIM` / `SWM` / `ESD`, `ARJ`, `LZH` / `LHA`, `CPIO`, `DEB`, `RPM`, `CHM`, `Z`, `DMG`, `VHD` / `VHDX`, and split volumes (`.001`).
@@ -74,7 +74,7 @@ No external 7-Zip installation is required — KaloZip ships with a separate, re
   - **7 Color Schemes:** `Light — Classic Crimson`, `Light — Cool Slate`, `Light — Warm Paper`, `Dark — Charcoal Crimson`, `Dark — Midnight Navy`, `Dark — Graphite Emerald`, and `System — Follow Windows` with global theme-aware controls.
   - **Extract dialog** includes **`Create a folder named '<archive>'`**, overwrite policies (`Ask`, `Overwrite`, `Skip`, `Keep both`), path toggle, and password input.
   - Redesigned **4-tab Settings window** (*Appearance*, *Toolbar*, *General*, *Windows* — zero scrollbar) accessible from both **Home** and **Browse**, plus a styled modal **About** dialog with an on-demand, zero-telemetry **Check updates** button and a built-in **Diagnostics** tab.
-  - **Smart Diagnostics (`About → Diagnostics`):** Inspects bundled libraries, 7-Zip engine version match, SFX stubs, license text, right-drag DLL (`KaloZipShellExt.dll` + `AppExePath`), individual Explorer context menu readiness, cached archive icon, `settings.json`, and local help PDF — with `OK` / `WARN` / `ISSUE` badges, actionable **Fix:** hints, **Copy report**, and a one-click **Fix registration** button when issues are detected.
+  - **Smart Diagnostics (`About → Diagnostics`):** Inspects the **Program folder check** (running folder vs. what Windows Explorer expects, with match/mismatch confirmation), bundled libraries, 7-Zip engine version match, SFX stubs, license text, right-drag DLL (`KaloZipShellExt.dll` + `AppExePath`), individual Explorer context menu readiness, cached archive icon, `settings.json`, and local help PDF — with `OK` / `WARN` / `ISSUE` badges, actionable **Fix:** hints, **Copy report**, and a one-click **Fix registration** button when issues are detected.
   - **Theme-Aware Dialogs, Safe Clipboard & Rolling Session Log:** Custom `MessageDialogWindow` replaces every native Windows `MessageBox` across all 7 color schemes; retry-safe `ClipboardHelper` prevents `CLIPBRD_E_CANT_OPEN` crashes; optional auto-rotating session log (`%LocalAppData%\KaloZip\logs\`, max 3 files × 512 KB) adds an **Open log** button right on extraction errors.
 
 ---
@@ -128,7 +128,8 @@ HaozipClone/
 ├── scripts/
 │   ├── package-portable.ps1            # Builds standalone portable release in dist\
 │   ├── KaloZip.iss                     # Inno Setup 6 per-user installer script
-│   └── build-installer.ps1             # Builds portable folder, .zip & Setup .exe
+│   ├── build-installer.ps1             # Builds portable folder, .zip & Setup .exe
+│   └── publish-release.ps1             # Builds SFX, verifies SHA-256 & publishes GitHub release
 ├── src/
 │   ├── KaloZip.Core/                   # Core archive service, providers, models, CRC-32
 │   ├── KaloZip.App/                    # .NET 8 WPF desktop application (MVVM)

@@ -93,6 +93,26 @@ static std::wstring GetArchiveStem(const std::wstring& path)
     return stem;
 }
 
+static std::wstring QuoteArg(const std::wstring& value)
+{
+    // Escape trailing backslashes so paths like "D:\" don't escape the closing quote.
+    std::wstring out = L"\"";
+    size_t trailingSlashes = 0;
+    for (size_t i = value.size(); i > 0 && value[i - 1] == L'\\'; --i)
+    {
+        trailingSlashes++;
+    }
+
+    out.append(value);
+    if (trailingSlashes > 0)
+    {
+        out.append(trailingSlashes, L'\\');
+    }
+
+    out.push_back(L'"');
+    return out;
+}
+
 static void LaunchKaloZip(const std::wstring& args)
 {
     std::wstring exe = GetAppExePath();
@@ -257,7 +277,7 @@ public:
         {
             for (const auto& arch : m_archives)
             {
-                LaunchKaloZip(L"--extract-to \"" + arch + L"\" \"" + m_targetFolder + L"\"");
+                LaunchKaloZip(L"--extract-to " + QuoteArg(arch) + L" " + QuoteArg(m_targetFolder));
             }
             return S_OK;
         }
@@ -265,13 +285,13 @@ public:
         {
             for (const auto& arch : m_archives)
             {
-                LaunchKaloZip(L"--extract-to-sub \"" + arch + L"\" \"" + m_targetFolder + L"\"");
+                LaunchKaloZip(L"--extract-to-sub " + QuoteArg(arch) + L" " + QuoteArg(m_targetFolder));
             }
             return S_OK;
         }
         if (cmd == 2)
         {
-            LaunchKaloZip(L"--extract \"" + m_archives[0] + L"\"");
+            LaunchKaloZip(L"--extract " + QuoteArg(m_archives[0]));
             return S_OK;
         }
 

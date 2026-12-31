@@ -123,6 +123,7 @@ public static class DiagnosticsService
         var exePath = Environment.ProcessPath ?? Path.Combine(baseDir, "KaloZip.App.exe");
         var checks = new List<DiagnosticCheck>
         {
+            CheckInstallLocation(exePath),
             CheckCoreAssembly(baseDir),
             CheckCliExecutable(baseDir),
             CheckSharpCompress(baseDir),
@@ -169,6 +170,97 @@ public static class DiagnosticsService
         }
 
         SessionLogService.Write("Diagnostics repair", "Refreshed active HKCU Explorer registrations and icon cache");
+    }
+
+    private static DiagnosticCheck CheckInstallLocation(string exePath)
+    {
+        var actualDir = Path.GetDirectoryName(exePath) ?? AppContext.BaseDirectory;
+        var expectedExe = TryGetExpectedRegisteredExe();
+
+        if (string.IsNullOrWhiteSpace(expectedExe))
+        {
+            return new DiagnosticCheck(
+                "Program folder check",
+                DiagnosticSeverity.Ok,
+                "Not registered",
+                $"Running from: {actualDir}\nSystem expects: (not registered — portable mode)",
+                null);
+        }
+
+        var expectedDir = Path.GetDirectoryName(expectedExe) ?? expectedExe;
+        if (string.Equals(
+                actualDir.TrimEnd(Path.DirectorySeparatorChar),
+                expectedDir.TrimEnd(Path.DirectorySeparatorChar),
+                StringComparison.OrdinalIgnoreCase))
+        {
+            return new DiagnosticCheck(
+                "Program folder check",
+                DiagnosticSeverity.Ok,
+                "Confirmed match",
+                $"Running from: {actualDir}\nSystem expects: {expectedDir}",
+                null);
+        }
+
+        return new DiagnosticCheck(
+            "Program folder check",
+            DiagnosticSeverity.Warning,
+            "Folder mismatch",
+            $"Running from: {actualDir}\nSystem expects: {expectedDir}",
+            "Click 'Fix registration' above to point Windows Explorer to this folder.",
+            IsRegistrationIssue: true);
+    }
+
+    private static string? TryGetExpectedRegisteredExe()
+    {
+        try
+        {
+            using var clsid = Registry.CurrentUser.OpenSubKey(DropHandlerClsidKey);
+            var appExe = clsid?.GetValue("AppExePath") as string;
+            if (!string.IsNullOrWhiteSpace(appExe))
+            {
+                return appExe.Trim().Trim('"');
+            }
+
+            foreach (var cmdKeyPath in new[]
+                     {
+                         $@"{ProgIdKey}\shell\open\command",
+                         @"Software\Classes\Directory\shell\KaloZipMenu\shell\01_Add\command",
+                         @"Software\Classes\SystemFileAssociations\.zip\shell\KaloZip\command",
+                         @"Software\Classes\SystemFileAssociations\.zip\shell\KaloZipExtractHere\command",
+                     })
+            {
+                using var cmdKey = Registry.CurrentUser.OpenSubKey(cmdKeyPath);
+                var raw = cmdKey?.GetValue(null) as string;
+                var parsed = ExtractExeFromCommand(raw);
+                if (!string.IsNullOrWhiteSpace(parsed))
+                {
+                    return parsed;
+                }
+            }
+        }
+        catch
+        {
+        }
+
+        return null;
+    }
+
+    private static string? ExtractExeFromCommand(string? command)
+    {
+        if (string.IsNullOrWhiteSpace(command))
+        {
+            return null;
+        }
+
+        var trimmed = command.Trim();
+        if (trimmed.StartsWith('"'))
+        {
+            var endQuote = trimmed.IndexOf('"', 1);
+            return endQuote > 1 ? trimmed[1..endQuote] : null;
+        }
+
+        var firstSpace = trimmed.IndexOf(' ');
+        return firstSpace > 0 ? trimmed[..firstSpace] : trimmed;
     }
 
     private static DiagnosticCheck CheckCoreAssembly(string baseDir)

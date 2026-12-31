@@ -12,3 +12,4 @@ KaloZip_PLAN.txt
 *.obj
 *.lib
 *.exp
+Local_Help_Files/
