@@ -2115,6 +2115,7 @@ public sealed class BrowseViewModel : ObservableObject
     {
         if (outcome.WasCancelled)
         {
+            SessionLogService.Write("Extract", $"Cancelled: {_listing?.FileName ?? _archivePath}");
             _dialogs.ShowInfo("Extraction was cancelled. Files that were already extracted are kept.", "Extract");
             return;
         }
@@ -2126,17 +2127,20 @@ public sealed class BrowseViewModel : ObservableObject
                 _password = null;
             }
 
-            _dialogs.ShowError(archiveError.Message, "Couldn't extract");
+            SessionLogService.Write("Extract", $"Failed ({_listing?.FileName ?? _archivePath} -> {destination}): {archiveError.Message}");
+            _dialogs.ShowExtractError(archiveError.Message, "Couldn't extract");
             return;
         }
 
         if (outcome.Error is not null)
         {
-            _dialogs.ShowError($"KaloZip couldn't extract the files. ({outcome.Error.Message})", "Couldn't extract");
+            SessionLogService.Write("Extract", $"Failed ({_listing?.FileName ?? _archivePath} -> {destination}): {outcome.Error.Message}");
+            _dialogs.ShowExtractError($"KaloZip couldn't extract the files. ({outcome.Error.Message})", "Couldn't extract");
             return;
         }
 
         var result = outcome.Result!;
+        SessionLogService.Write("Extract", $"OK ({_listing?.FileName ?? _archivePath} -> {destination}): {result.FilesExtracted} extracted, {result.FilesSkipped} skipped");
         if (result.FilesExtracted == 0 && result.FilesSkipped > 0)
         {
             _dialogs.ShowInfo(

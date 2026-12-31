@@ -36,6 +36,21 @@ public sealed class DialogService
 
     public void ShowError(string message, string title = "KaloZip") => ShowMessage(message, title, MessageBoxButton.OK, MessageBoxImage.Error);
 
+    /// <summary>Shows an extraction error with a quick "Open log" button if the rolling session log is active.</summary>
+    public void ShowExtractError(string message, string title = "Couldn't extract")
+    {
+        if (SessionLogService.IsEnabled && SessionLogService.HasLogFile)
+        {
+            MessageDialogWindow.ShowErrorWithLogOption(
+                Owner,
+                $"{message}\n\nOpen the session log for details?",
+                title);
+            return;
+        }
+
+        ShowError(message, title);
+    }
+
     public bool Confirm(string message, string title = "KaloZip") =>
         ShowMessage(message, title, MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes;
 
@@ -124,11 +139,6 @@ public sealed class DialogService
         return window.ShowDialog() == true ? window.Choice : null;
     }
 
-    private static MessageBoxResult ShowMessage(string message, string title, MessageBoxButton buttons, MessageBoxImage image)
-    {
-        var owner = Owner;
-        return owner is null
-            ? MessageBox.Show(message, title, buttons, image)
-            : MessageBox.Show(owner, message, title, buttons, image);
-    }
+    private static MessageBoxResult ShowMessage(string message, string title, MessageBoxButton buttons, MessageBoxImage image) =>
+        MessageDialogWindow.Show(Owner, message, title, buttons, image);
 }

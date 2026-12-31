@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-0.4.7.5-CC0A0A" alt="Version 0.4.7.5" />
+  <img src="https://img.shields.io/badge/version-0.4.9.0-CC0A0A" alt="Version 0.4.9.0" />
   <img src="https://img.shields.io/badge/platform-Windows%2010%2F11%20x64-1f6feb" alt="Windows x64" />
   <img src="https://img.shields.io/badge/built%20with-.NET%208%20WPF-555555" alt=".NET 8 WPF" />
   <img src="https://img.shields.io/badge/mode-Standalone%20%26%20Portable-2ea043" alt="Standalone & Portable" />
@@ -25,7 +25,7 @@
 
 **KaloZip** is a clean, standalone Windows desktop archive manager (`KaloZip.App.exe`) and command-line utility (`KaloZip.Cli.exe`) designed to combine the simplicity and friendliness of classic tools like **HaoZip** and **WinRAR** with a modern, ad-free .NET 8 WPF interface.
 
-No external 7-Zip installation is required — KaloZip ships with a separate, replaceable LGPL-2.1+ 7-Zip engine inside `engine\`, so it works completely offline and portable right out of the folder. A full PDF User Guide is available in [`docs/KaloZip_User_Guide_v0.4.7.5.pdf`](docs/KaloZip_User_Guide_v0.4.7.5.pdf).
+No external 7-Zip installation is required — KaloZip ships with a separate, replaceable LGPL-2.1+ 7-Zip engine inside `engine\`, so it works completely offline and portable right out of the folder. A full PDF User Guide is available in [`docs/KaloZip_User_Guide_v0.4.9.0.pdf`](docs/KaloZip_User_Guide_v0.4.9.0.pdf).
 
 ---
 
@@ -41,7 +41,7 @@ No external 7-Zip installation is required — KaloZip ships with a separate, re
 
 ---
 
-## Key Features (v0.4.7.5)
+## Key Features (v0.4.9.0)
 
 - **Multi-Format Archive Support (Built-In & Standalone):**
   - **Read, Browse, Test & Extract:** `ZIP`, `7Z`, `RAR` / `RAR5`, `TAR`, `GZIP` (`.gz`, `.tar.gz`, `.tgz`), `BZIP2` (`.bz2`, `.tar.bz2`, `.tbz2`), `XZ` (`.xz`, `.tar.xz`, `.txz`), `CAB`, `ISO` / `UDF`, `WIM` / `SWM` / `ESD`, `ARJ`, `LZH` / `LHA`, `CPIO`, `DEB`, `RPM`, `CHM`, `Z`, `DMG`, `VHD` / `VHDX`, and split volumes (`.001`).
@@ -73,7 +73,9 @@ No external 7-Zip installation is required — KaloZip ships with a separate, re
 - **Themes, Dialogs & Desktop Polish:**
   - **7 Color Schemes:** `Light — Classic Crimson`, `Light — Cool Slate`, `Light — Warm Paper`, `Dark — Charcoal Crimson`, `Dark — Midnight Navy`, `Dark — Graphite Emerald`, and `System — Follow Windows` with global theme-aware controls.
   - **Extract dialog** includes **`Create a folder named '<archive>'`**, overwrite policies (`Ask`, `Overwrite`, `Skip`, `Keep both`), path toggle, and password input.
-  - Redesigned **4-tab Settings window** (*Appearance*, *Toolbar*, *General*, *Windows* — zero scrollbar) accessible from both **Home** and **Browse**, plus a styled modal **About** dialog with an on-demand, zero-telemetry **Check updates** button.
+  - Redesigned **4-tab Settings window** (*Appearance*, *Toolbar*, *General*, *Windows* — zero scrollbar) accessible from both **Home** and **Browse**, plus a styled modal **About** dialog with an on-demand, zero-telemetry **Check updates** button and a built-in **Diagnostics** tab.
+  - **Smart Diagnostics (`About → Diagnostics`):** Inspects bundled libraries, 7-Zip engine version match, SFX stubs, license text, right-drag DLL (`KaloZipShellExt.dll` + `AppExePath`), individual Explorer context menu readiness, cached archive icon, `settings.json`, and local help PDF — with `OK` / `WARN` / `ISSUE` badges, actionable **Fix:** hints, **Copy report**, and a one-click **Fix registration** button when issues are detected.
+  - **Theme-Aware Dialogs, Safe Clipboard & Rolling Session Log:** Custom `MessageDialogWindow` replaces every native Windows `MessageBox` across all 7 color schemes; retry-safe `ClipboardHelper` prevents `CLIPBRD_E_CANT_OPEN` crashes; optional auto-rotating session log (`%LocalAppData%\KaloZip\logs\`, max 3 files × 512 KB) adds an **Open log** button right on extraction errors.
 
 ---
 
@@ -116,7 +118,7 @@ HaozipClone/
 ├── Directory.Build.props               # Single source of truth for version (x.x.x.x)
 ├── THIRD_PARTY_NOTICES.txt             # MIT & LGPL-2.1+ attribution
 ├── docs/
-│   └── KaloZip_User_Guide_v0.4.7.5.pdf # Complete illustrated User Guide
+│   └── KaloZip_User_Guide_v0.4.9.0.pdf # Complete illustrated User Guide
 ├── engine/                             # Bundled replaceable 7-Zip 26.06 engine (LGPL-2.1+)
 │   ├── 7z.exe
 │   ├── 7z.dll
@@ -142,9 +144,9 @@ HaozipClone/
 
 ## User Guide
 
-A complete, illustrated PDF guide covering every screen, toolbar button, menu item, Quick Tool, keyboard shortcut, drag-and-drop workflow, and CLI command (valid for **v0.4.7.5**) is located at:
+A complete, illustrated PDF guide covering every screen, toolbar button, menu item, Quick Tool, keyboard shortcut, drag-and-drop workflow, and CLI command (valid for **v0.4.9.0**) is located at:
 
-- [`docs/KaloZip_User_Guide_v0.4.7.5.pdf`](docs/KaloZip_User_Guide_v0.4.7.5.pdf)
+- [`docs/KaloZip_User_Guide_v0.4.9.0.pdf`](docs/KaloZip_User_Guide_v0.4.9.0.pdf)
 
 ---
 

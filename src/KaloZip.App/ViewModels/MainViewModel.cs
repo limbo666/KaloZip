@@ -389,21 +389,26 @@ public sealed class MainViewModel : ObservableObject
 
         if (outcome.WasCancelled)
         {
+            SessionLogService.Write(createSfx ? "Create SFX" : "Create archive", $"Cancelled: {Path.GetFileName(archivePath)}");
             _dialogs.ShowInfo("Creating the archive was cancelled. Nothing was saved.", "Archive not created");
             return;
         }
 
         if (outcome.Error is ArchiveException archiveError)
         {
+            SessionLogService.Write(createSfx ? "Create SFX" : "Create archive", $"Failed ({Path.GetFileName(archivePath)}): {archiveError.Message}");
             _dialogs.ShowError(archiveError.Message, "Couldn't create archive");
             return;
         }
 
         if (outcome.Error is not null)
         {
+            SessionLogService.Write(createSfx ? "Create SFX" : "Create archive", $"Failed ({Path.GetFileName(archivePath)}): {outcome.Error.Message}");
             _dialogs.ShowError($"KaloZip couldn't create the archive. ({outcome.Error.Message})", "Couldn't create archive");
             return;
         }
+
+        SessionLogService.Write(createSfx ? "Create SFX" : "Create archive", $"OK: {archivePath}");
 
         // Always verify integrity before deleting source files, even if the user only checked Delete.
         var verifiedArchivePath = !string.IsNullOrWhiteSpace(options.VolumeSize) && File.Exists(archivePath + ".001")
@@ -573,15 +578,19 @@ public sealed class MainViewModel : ObservableObject
 
         if (outcome.WasCancelled)
         {
+            SessionLogService.Write("Extract here", $"Cancelled: {Path.GetFileName(fullPath)}");
             _dialogs.ShowInfo("Extraction was cancelled.", "Extract here");
             return;
         }
 
         if (outcome.Error is not null)
         {
-            _dialogs.ShowError(outcome.Error.Message, "Couldn't extract");
+            SessionLogService.Write("Extract here", $"Failed ({Path.GetFileName(fullPath)} -> {destination}): {outcome.Error.Message}");
+            _dialogs.ShowExtractError(outcome.Error.Message, "Couldn't extract");
             return;
         }
+
+        SessionLogService.Write("Extract here", $"OK: {Path.GetFileName(fullPath)} -> {destination}");
 
         if (_settings.Current.OpenFolderAfterExtract)
         {

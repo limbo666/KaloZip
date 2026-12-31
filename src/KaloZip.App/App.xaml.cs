@@ -2,6 +2,7 @@
 using System.Windows.Threading;
 using KaloZip.App.Services;
 using KaloZip.App.ViewModels;
+using KaloZip.App.Views;
 
 namespace KaloZip.App;
 
@@ -15,6 +16,7 @@ public partial class App : Application
         var settings = new SettingsService();
         settings.Load();
         ThemeService.Apply(settings.Current.Theme);
+        SessionLogService.Initialize(settings.Current.EnableSessionLog);
         ShellIntegrationService.RefreshRegisteredPaths(settings.Current.ArchiveIcon);
 
         var dialogs = new DialogService();
@@ -85,14 +87,17 @@ public partial class App : Application
         }
         catch (Exception ex)
         {
-            MessageBox.Show($"KaloZip couldn't open that item. ({ex.Message})", "KaloZip", MessageBoxButton.OK, MessageBoxImage.Error);
+            SessionLogService.Write("Launch", $"Failed: {ex.Message}");
+            MessageDialogWindow.Show(null, $"KaloZip couldn't open that item. ({ex.Message})", "KaloZip", MessageBoxButton.OK, MessageBoxImage.Error);
         }
     }
 
     private void OnDispatcherUnhandledException(object sender, DispatcherUnhandledExceptionEventArgs e)
     {
+        SessionLogService.Write("Unhandled error", e.Exception.Message);
         // Unexpected errors should never take the whole app down mid-task; explain and keep running.
-        MessageBox.Show(
+        MessageDialogWindow.Show(
+            MainWindow,
             $"Something went wrong:\n\n{e.Exception.Message}\n\nKaloZip will keep running. If this keeps happening, try restarting the app.",
             "KaloZip",
             MessageBoxButton.OK,

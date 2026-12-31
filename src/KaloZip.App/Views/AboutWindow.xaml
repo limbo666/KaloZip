@@ -4,7 +4,7 @@
         xmlns:core="clr-namespace:KaloZip.Core;assembly=KaloZip.Core"
         Title="About KaloZip"
         Icon="/Assets/kalozip.ico"
-        Width="600"
+        Width="620"
         SizeToContent="Height"
         ResizeMode="NoResize"
         WindowStartupLocation="CenterOwner"
@@ -35,16 +35,13 @@
 
     <StackPanel>
         <!-- Hero header banner -->
-        <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,0,1" Padding="26,22">
+        <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,0,1" Padding="26,20">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto"/>
                     <ColumnDefinition Width="*"/>
                 </Grid.ColumnDefinitions>
-                <Border Grid.Column="0" Width="76" Height="76" CornerRadius="16"
-                        BorderBrush="{DynamicResource BorderStrongBrush}" BorderThickness="1" VerticalAlignment="Center">
-                    <Rectangle Width="74" Height="74" Style="{StaticResource KaloZipLogoStyle}" RadiusX="15" RadiusY="15"/>
-                </Border>
+                <Rectangle Grid.Column="0" Width="74" Height="74" Style="{StaticResource KaloZipLogoStyle}" VerticalAlignment="Center"/>
                 <StackPanel Grid.Column="1" Margin="18,0,0,0" VerticalAlignment="Center">
                     <StackPanel Orientation="Horizontal">
                         <TextBlock Text="KaloZip" FontFamily="Segoe UI Variable Display, Segoe UI" FontSize="27" FontWeight="SemiBold"
@@ -67,89 +64,158 @@
             </Grid>
         </Border>
 
-        <!-- Body -->
-        <StackPanel Margin="26,18,26,20">
+        <!-- Body: About / Diagnostics tabs -->
+        <StackPanel Margin="24,14,24,18">
+            <TabControl x:Name="AboutTabs" Style="{StaticResource DialogTabControlStyle}" SelectionChanged="OnTabSelectionChanged">
+                <!-- Tab 1: About -->
+                <TabItem Header="About" Style="{StaticResource DialogTabItemStyle}">
+                    <StackPanel Margin="0,12,0,0">
+                        <TextBlock Text="ABOUT" Style="{StaticResource AboutSectionLabel}"/>
+                        <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1"
+                                CornerRadius="10" Padding="14,11" Margin="0,0,0,12">
+                            <TextBlock TextWrapping="Wrap" LineHeight="19" FontSize="12.5" Foreground="{DynamicResource TextPrimaryBrush}"
+                                       Text="Inspired by classic archive utilities like HaoZip, WinRAR and 7-Zip, KaloZip targets a fully free, clean and modern compressed file handler with no nags, no ads, no bloatware and no telemetry. Open, browse, create, extract, verify, convert and organize your archives quickly — completely offline."/>
+                        </Border>
 
-            <!-- Description -->
-            <TextBlock Text="ABOUT" Style="{StaticResource AboutSectionLabel}"/>
-            <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1"
-                    CornerRadius="10" Padding="14,12" Margin="0,0,0,14">
-                <TextBlock TextWrapping="Wrap" LineHeight="19" FontSize="12.5" Foreground="{DynamicResource TextPrimaryBrush}"
-                           Text="Inspired by classic archive utilities like HaoZip, WinRAR and 7-Zip, KaloZip targets a fully free, clean and modern compressed file handler with no nags, no ads, no bloatware and no telemetry. Open, browse, create, extract, verify, convert and organize your archives quickly — completely offline."/>
-            </Border>
+                        <TextBlock Text="CREDITS &amp; LINKS" Style="{StaticResource AboutSectionLabel}"/>
+                        <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1"
+                                CornerRadius="10" Padding="14,10" Margin="0,0,0,12">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="120"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="24"/>
+                                    <RowDefinition Height="24"/>
+                                    <RowDefinition Height="24"/>
+                                    <RowDefinition Height="24"/>
+                                </Grid.RowDefinitions>
 
-            <!-- Credits & links -->
-            <TextBlock Text="CREDITS &amp; LINKS" Style="{StaticResource AboutSectionLabel}"/>
-            <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1"
-                    CornerRadius="10" Padding="14,12" Margin="0,0,0,14">
-                <Grid>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="120"/>
-                        <ColumnDefinition Width="*"/>
-                    </Grid.ColumnDefinitions>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="26"/>
-                        <RowDefinition Height="26"/>
-                        <RowDefinition Height="26"/>
-                        <RowDefinition Height="26"/>
-                    </Grid.RowDefinitions>
+                                <TextBlock Grid.Row="0" Grid.Column="0" Text="Creator" Style="{StaticResource MetaKey}"/>
+                                <TextBlock Grid.Row="0" Grid.Column="1" Text="{x:Static core:ProductInfo.Creator}" Style="{StaticResource MetaValue}"/>
 
-                    <TextBlock Grid.Row="0" Grid.Column="0" Text="Creator" Style="{StaticResource MetaKey}"/>
-                    <TextBlock Grid.Row="0" Grid.Column="1" Text="{x:Static core:ProductInfo.Creator}" Style="{StaticResource MetaValue}"/>
+                                <TextBlock Grid.Row="1" Grid.Column="0" Text="Software firm" Style="{StaticResource MetaKey}"/>
+                                <TextBlock Grid.Row="1" Grid.Column="1" Text="{x:Static core:ProductInfo.Company}" Style="{StaticResource MetaValue}"/>
 
-                    <TextBlock Grid.Row="1" Grid.Column="0" Text="Software firm" Style="{StaticResource MetaKey}"/>
-                    <TextBlock Grid.Row="1" Grid.Column="1" Text="{x:Static core:ProductInfo.Company}" Style="{StaticResource MetaValue}"/>
+                                <TextBlock Grid.Row="2" Grid.Column="0" Text="Website" Style="{StaticResource MetaKey}"/>
+                                <TextBlock Grid.Row="2" Grid.Column="1" VerticalAlignment="Center">
+                                    <Hyperlink NavigateUri="http://www.georgousis.info" RequestNavigate="OnOpenLink"
+                                               Foreground="{DynamicResource AccentForegroundBrush}">
+                                        <Run Text="{x:Static core:ProductInfo.WebsiteUrl}"/>
+                                    </Hyperlink>
+                                </TextBlock>
 
-                    <TextBlock Grid.Row="2" Grid.Column="0" Text="Website" Style="{StaticResource MetaKey}"/>
-                    <TextBlock Grid.Row="2" Grid.Column="1" VerticalAlignment="Center">
-                        <Hyperlink NavigateUri="http://www.georgousis.info" RequestNavigate="OnOpenLink"
-                                   Foreground="{DynamicResource AccentForegroundBrush}">
-                            <Run Text="{x:Static core:ProductInfo.WebsiteUrl}"/>
-                        </Hyperlink>
-                    </TextBlock>
+                                <TextBlock Grid.Row="3" Grid.Column="0" Text="Repository" Style="{StaticResource MetaKey}"/>
+                                <TextBlock Grid.Row="3" Grid.Column="1" VerticalAlignment="Center">
+                                    <Hyperlink NavigateUri="https://github.com/limbo666/KaloZip" RequestNavigate="OnOpenLink"
+                                               Foreground="{DynamicResource AccentForegroundBrush}">
+                                        <Run Text="{x:Static core:ProductInfo.RepositoryUrl}"/>
+                                    </Hyperlink>
+                                </TextBlock>
+                            </Grid>
+                        </Border>
 
-                    <TextBlock Grid.Row="3" Grid.Column="0" Text="Repository" Style="{StaticResource MetaKey}"/>
-                    <TextBlock Grid.Row="3" Grid.Column="1" VerticalAlignment="Center">
-                        <Hyperlink NavigateUri="https://github.com/limbo666/KaloZip" RequestNavigate="OnOpenLink"
-                                   Foreground="{DynamicResource AccentForegroundBrush}">
-                            <Run Text="{x:Static core:ProductInfo.RepositoryUrl}"/>
-                        </Hyperlink>
-                    </TextBlock>
-                </Grid>
-            </Border>
+                        <TextBlock Text="LICENCES &amp; THIRD-PARTY COMPONENTS" Style="{StaticResource AboutSectionLabel}"/>
+                        <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1"
+                                CornerRadius="10" Padding="14,10" Margin="0,0,0,12">
+                            <StackPanel>
+                                <TextBlock FontSize="12" TextWrapping="Wrap" Margin="0,0,0,4" Foreground="{DynamicResource TextPrimaryBrush}">
+                                    <Run FontWeight="SemiBold" Text="KaloZip"/>
+                                    <Run Foreground="{DynamicResource TextSecondaryBrush}" Text=" — Free archive manager by Hand Water Pump. Original UI, icons and codebase."/>
+                                </TextBlock>
+                                <TextBlock FontSize="12" TextWrapping="Wrap" Margin="0,0,0,4" Foreground="{DynamicResource TextPrimaryBrush}">
+                                    <Run FontWeight="SemiBold" Text="SharpCompress 1.0.0"/>
+                                    <Run Foreground="{DynamicResource TextSecondaryBrush}" Text=" — MIT License. Built-in ZIP, TAR, GZIP, BZIP2, XZ and 7Z support."/>
+                                </TextBlock>
+                                <TextBlock FontSize="12" TextWrapping="Wrap" Margin="0,0,0,4" Foreground="{DynamicResource TextPrimaryBrush}">
+                                    <Run FontWeight="SemiBold" Text="7-Zip 26.06 Engine"/>
+                                    <Run Foreground="{DynamicResource TextSecondaryBrush}" Text=" — GNU LGPL-2.1+ with unRAR restriction. Shipped as separate, replaceable binaries in engine\ (see 7-Zip-License.txt)."/>
+                                </TextBlock>
+                                <TextBlock FontSize="12" TextWrapping="Wrap" Foreground="{DynamicResource TextPrimaryBrush}">
+                                    <Run FontWeight="SemiBold" Text="UI Icons"/>
+                                    <Run Foreground="{DynamicResource TextSecondaryBrush}" Text=" — Segoe Fluent Icons / Segoe MDL2 Assets (provided by Windows; not redistributed)."/>
+                                </TextBlock>
+                            </StackPanel>
+                        </Border>
 
-            <!-- Licences -->
-            <TextBlock Text="LICENCES &amp; THIRD-PARTY COMPONENTS" Style="{StaticResource AboutSectionLabel}"/>
-            <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1"
-                    CornerRadius="10" Padding="14,11" Margin="0,0,0,14">
-                <StackPanel>
-                    <TextBlock FontSize="12" TextWrapping="Wrap" Margin="0,0,0,5" Foreground="{DynamicResource TextPrimaryBrush}">
-                        <Run FontWeight="SemiBold" Text="KaloZip"/>
-                        <Run Foreground="{DynamicResource TextSecondaryBrush}" Text=" — Free archive manager by Hand Water Pump. Original UI, icons and codebase."/>
-                    </TextBlock>
-                    <TextBlock FontSize="12" TextWrapping="Wrap" Margin="0,0,0,5" Foreground="{DynamicResource TextPrimaryBrush}">
-                        <Run FontWeight="SemiBold" Text="SharpCompress 1.0.0"/>
-                        <Run Foreground="{DynamicResource TextSecondaryBrush}" Text=" — MIT License. Built-in ZIP, TAR, GZIP, BZIP2, XZ and 7Z support."/>
-                    </TextBlock>
-                    <TextBlock FontSize="12" TextWrapping="Wrap" Margin="0,0,0,5" Foreground="{DynamicResource TextPrimaryBrush}">
-                        <Run FontWeight="SemiBold" Text="7-Zip 26.06 Engine"/>
-                        <Run Foreground="{DynamicResource TextSecondaryBrush}" Text=" — GNU LGPL-2.1+ with unRAR restriction. Shipped as separate, replaceable binaries in engine\ (see 7-Zip-License.txt)."/>
-                    </TextBlock>
-                    <TextBlock FontSize="12" TextWrapping="Wrap" Foreground="{DynamicResource TextPrimaryBrush}">
-                        <Run FontWeight="SemiBold" Text="UI Icons"/>
-                        <Run Foreground="{DynamicResource TextSecondaryBrush}" Text=" — Segoe Fluent Icons / Segoe MDL2 Assets (provided by Windows; not redistributed)."/>
-                    </TextBlock>
-                </StackPanel>
-            </Border>
+                        <Border Background="{DynamicResource SurfaceAltBrush}" CornerRadius="8" Padding="12,8">
+                            <TextBlock TextWrapping="Wrap" FontSize="11.5" LineHeight="17" Foreground="{DynamicResource TextSecondaryBrush}"
+                                       Text="Remarks: Fully standalone &amp; portable — no external 7-Zip installation required. Supports 7 color schemes, customizable toolbar buttons, embedded archive icons, and per-user Explorer integration. Built with .NET 8 and WPF."/>
+                        </Border>
+                    </StackPanel>
+                </TabItem>
 
-            <!-- Remarks -->
-            <Border Background="{DynamicResource SurfaceAltBrush}" CornerRadius="8" Padding="12,9" Margin="0,0,0,16">
-                <TextBlock TextWrapping="Wrap" FontSize="11.5" LineHeight="17" Foreground="{DynamicResource TextSecondaryBrush}"
-                           Text="Remarks: Fully standalone &amp; portable — no external 7-Zip installation required. Supports Light, Dark and System themes, plus toggleable standard and double-height HaoZip / WinRAR style toolbar buttons. Built with .NET 8 and WPF."/>
-            </Border>
+                <!-- Tab 2: Smart Diagnostics -->
+                <TabItem x:Name="DiagnosticsTab" Header="Diagnostics" Style="{StaticResource DialogTabItemStyle}">
+                    <StackPanel Margin="0,12,0,0">
+                        <Grid Margin="0,0,0,8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock x:Name="DiagSummaryText" Grid.Column="0" FontSize="12" FontWeight="SemiBold"
+                                       Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center"
+                                       TextWrapping="Wrap" Margin="0,0,12,0"
+                                       Text="Click Re-check to inspect bundled libraries, engine, help file and integration."/>
+                            <StackPanel Grid.Column="1" Orientation="Horizontal">
+                                <Button x:Name="FixRegistrationButton" Content="Fix registration" Style="{StaticResource PrimaryButtonStyle}"
+                                        Padding="10,4" FontSize="11.5" Margin="0,0,6,0" Visibility="Collapsed"
+                                        Click="OnFixRegistration"/>
+                                <Button Content="Copy report" Style="{StaticResource SecondaryButtonStyle}" Padding="10,4" FontSize="11.5"
+                                        Click="OnCopyDiagnostics"/>
+                                <Button Content="Re-check" Style="{StaticResource SecondaryButtonStyle}" Padding="10,4" FontSize="11.5" Margin="6,0,0,0"
+                                        Click="OnRunDiagnostics"/>
+                            </StackPanel>
+                        </Grid>
+
+                        <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1"
+                                CornerRadius="10" Padding="8,6">
+                            <ScrollViewer MaxHeight="360" VerticalScrollBarVisibility="Auto">
+                                <ItemsControl x:Name="DiagnosticsList">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Border BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,0,1" Padding="8,8">
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="58"/>
+                                                        <ColumnDefinition Width="*"/>
+                                                    </Grid.ColumnDefinitions>
+                                                    <Border Grid.Column="0" Background="{Binding BadgeBackground}" CornerRadius="6"
+                                                            Padding="6,2" VerticalAlignment="Top" HorizontalAlignment="Left" Margin="0,1,0,0">
+                                                        <TextBlock Text="{Binding BadgeText}" FontSize="10" FontWeight="Bold"
+                                                                   Foreground="{Binding BadgeForeground}"/>
+                                                    </Border>
+                                                    <StackPanel Grid.Column="1" Margin="8,0,0,0">
+                                                        <Grid>
+                                                            <Grid.ColumnDefinitions>
+                                                                <ColumnDefinition Width="*"/>
+                                                                <ColumnDefinition Width="Auto"/>
+                                                            </Grid.ColumnDefinitions>
+                                                            <TextBlock Grid.Column="0" Text="{Binding Component}" FontSize="12.5" FontWeight="SemiBold"
+                                                                       Foreground="{DynamicResource TextPrimaryBrush}" TextTrimming="CharacterEllipsis" Margin="0,0,8,0"/>
+                                                            <TextBlock Grid.Column="1" Text="{Binding StatusText}" FontSize="11.5"
+                                                                       Foreground="{DynamicResource TextSecondaryBrush}"/>
+                                                        </Grid>
+                                                        <TextBlock Text="{Binding Detail}" FontSize="11.5" TextWrapping="Wrap" Margin="0,2,0,0"
+                                                                   Foreground="{DynamicResource TextMutedBrush}"/>
+                                                        <TextBlock Text="{Binding Suggestion, StringFormat=Fix: {0}}" FontSize="11.5" TextWrapping="Wrap" Margin="0,3,0,0"
+                                                                   Foreground="{DynamicResource AccentForegroundBrush}" FontWeight="Medium"
+                                                                   Visibility="{Binding HasSuggestion, Converter={StaticResource BoolToVisibilityConverter}}"/>
+                                                    </StackPanel>
+                                                </Grid>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </ScrollViewer>
+                        </Border>
+                    </StackPanel>
+                </TabItem>
+            </TabControl>
 
             <!-- Status & Actions (separate rows so status messages never overlap buttons) -->
-            <StackPanel>
+            <StackPanel Margin="0,14,0,0">
                 <TextBlock x:Name="EngineStatusText" FontSize="11.5" Foreground="{DynamicResource TextMutedBrush}"
                            TextWrapping="Wrap" Margin="0,0,0,10"/>
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">

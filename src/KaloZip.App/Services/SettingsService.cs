@@ -22,6 +22,9 @@ public sealed class AppSettings
     /// <summary>When true, hides informational success popups after creating archives or SFX files.</summary>
     public bool MuteSuccessMessages { get; set; }
 
+    /// <summary>When true, keeps a bounded rolling session log in %LocalAppData%\KaloZip\logs\.</summary>
+    public bool EnableSessionLog { get; set; } = true;
+
     /// <summary>Key of the icon used for associated archive files (program icon stays kalozip.ico).</summary>
     public string ArchiveIcon { get; set; } = "berry";
 

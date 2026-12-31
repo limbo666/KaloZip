@@ -42,6 +42,7 @@ public sealed class SettingsViewModel : ObservableObject
     private bool _confirmBeforeDelete;
     private bool _openAfterQuickZip;
     private bool _muteSuccessMessages;
+    private bool _enableSessionLog;
     private bool _largeToolbarButtons;
 
     // Individual Windows Explorer integration options.
@@ -94,6 +95,7 @@ public sealed class SettingsViewModel : ObservableObject
         _confirmBeforeDelete = settings.Current.ConfirmBeforeDelete;
         _openAfterQuickZip = settings.Current.OpenAfterQuickZip;
         _muteSuccessMessages = settings.Current.MuteSuccessMessages;
+        _enableSessionLog = settings.Current.EnableSessionLog;
         _largeToolbarButtons = settings.Current.LargeToolbarButtons;
 
         // Read actual live HKCU registration state so Settings always reflects reality.
@@ -126,6 +128,7 @@ public sealed class SettingsViewModel : ObservableObject
         _showTools = !hidden.Contains("Tools");
 
         ClearRecentCommand = new RelayCommand(ClearRecent);
+        OpenLogCommand = new RelayCommand(OpenLog);
         ShowAllToolbarButtonsCommand = new RelayCommand(ShowAllToolbarButtons);
         SelectAllContextMenusCommand = new RelayCommand(SelectAllContextMenus);
         ClearAllContextMenusCommand = new RelayCommand(ClearAllContextMenus);
@@ -204,6 +207,12 @@ public sealed class SettingsViewModel : ObservableObject
         set => SetProperty(ref _muteSuccessMessages, value);
     }
 
+    public bool EnableSessionLog
+    {
+        get => _enableSessionLog;
+        set => SetProperty(ref _enableSessionLog, value);
+    }
+
     public bool LargeToolbarButtons
     {
         get => _largeToolbarButtons;
@@ -260,6 +269,8 @@ public sealed class SettingsViewModel : ObservableObject
 
     public RelayCommand ClearRecentCommand { get; }
 
+    public RelayCommand OpenLogCommand { get; }
+
     public RelayCommand ShowAllToolbarButtonsCommand { get; }
 
     public RelayCommand SelectAllContextMenusCommand { get; }
@@ -291,6 +302,14 @@ public sealed class SettingsViewModel : ObservableObject
         _settings.ClearRecent();
         RecentWasCleared = true;
         RecentMessage = "Recent archives were cleared.";
+    }
+
+    private void OpenLog()
+    {
+        if (!SessionLogService.TryOpenLog())
+        {
+            RecentMessage = "No session log file exists yet.";
+        }
     }
 
     private void ShowAllToolbarButtons()
@@ -330,6 +349,7 @@ public sealed class SettingsViewModel : ObservableObject
         current.ConfirmBeforeDelete = _confirmBeforeDelete;
         current.OpenAfterQuickZip = _openAfterQuickZip;
         current.MuteSuccessMessages = _muteSuccessMessages;
+        current.EnableSessionLog = _enableSessionLog;
         current.LargeToolbarButtons = _largeToolbarButtons;
         current.ArchiveIcon = ShellIntegrationService.SanitizeArchiveIconKey(_selectedArchiveIcon);
 
@@ -347,6 +367,7 @@ public sealed class SettingsViewModel : ObservableObject
         current.HiddenToolbarButtons = hidden;
 
         _settings.Save();
+        SessionLogService.SetEnabled(_enableSessionLog);
         ShellIntegrationService.ApplyContextMenu(
             _menuOpenWith,
             _menuExtractHere,

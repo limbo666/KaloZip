@@ -142,9 +142,13 @@ public static class ShellIntegrationService
                 if (dragDrop && File.Exists(ShellExtDllPath))
                 {
                     var expectedDll = ExpectedStagedShellExtPath;
+                    using var clsidKey = Registry.CurrentUser.OpenSubKey(DropHandlerClsidKey);
+                    var currentAppExe = clsidKey?.GetValue("AppExePath") as string;
                     using var inproc = Registry.CurrentUser.OpenSubKey($@"{DropHandlerClsidKey}\InprocServer32");
                     var currentDll = inproc?.GetValue(null) as string;
-                    if (!string.Equals(currentDll, expectedDll, StringComparison.OrdinalIgnoreCase) || !File.Exists(expectedDll))
+                    if (!string.Equals(currentDll, expectedDll, StringComparison.OrdinalIgnoreCase) ||
+                        !File.Exists(expectedDll) ||
+                        !string.Equals(currentAppExe, ExePath, StringComparison.OrdinalIgnoreCase))
                     {
                         needsRefresh = true;
                     }
@@ -232,6 +236,7 @@ public static class ShellIntegrationService
                 {
                     using var clsid = Registry.CurrentUser.CreateSubKey(DropHandlerClsidKey);
                     clsid.SetValue(null, "KaloZip Drag & Drop Extract Handler");
+                    clsid.SetValue("AppExePath", exe);
                     using (var inproc = clsid.CreateSubKey("InprocServer32"))
                     {
                         inproc.SetValue(null, stagedDll);

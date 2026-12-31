@@ -63,7 +63,7 @@ public sealed partial class BenchmarkWindow : Window, IDisposable
     {
         if (!string.IsNullOrEmpty(OutputBox.Text))
         {
-            Clipboard.SetText(OutputBox.Text);
+            ClipboardHelper.TrySetText(OutputBox.Text);
         }
     }
 }

@@ -47,7 +47,9 @@ public partial class ChecksumWindow : Window
     {
         if (sender is Button { Tag: TextBox box } && !string.IsNullOrEmpty(box.Text))
         {
-            Clipboard.SetText(box.Text);
+            StatusText.Text = ClipboardHelper.TrySetText(box.Text)
+                ? "Copied checksum to clipboard."
+                : "Clipboard is busy right now. Please try again.";
         }
     }
 

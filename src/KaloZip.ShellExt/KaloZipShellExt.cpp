@@ -11,6 +11,7 @@
 #pragma comment(lib, "shlwapi.lib")
 #pragma comment(lib, "shell32.lib")
 #pragma comment(lib, "user32.lib")
+#pragma comment(lib, "advapi32.lib")
 
 // {B6D4E5B2-7D3A-4C9E-9A51-6E8F2C1D4A77}
 static const CLSID CLSID_KaloZipDropHandler =
@@ -40,8 +41,27 @@ static bool IsSupportedArchive(const std::wstring& path)
     return false;
 }
 
-static std::wstring GetSiblingAppExe()
+static std::wstring GetAppExePath()
 {
+    // Prefer the registered AppExePath so staged DLLs in %LocalAppData%\KaloZip\shellext\<ver>\
+    // always locate the active KaloZip.App.exe (even when run from a portable/USB folder).
+    wchar_t regPath[MAX_PATH] = {};
+    DWORD size = sizeof(regPath);
+    if (RegGetValueW(
+            HKEY_CURRENT_USER,
+            L"Software\\Classes\\CLSID\\{B6D4E5B2-7D3A-4C9E-9A51-6E8F2C1D4A77}",
+            L"AppExePath",
+            RRF_RT_REG_SZ,
+            nullptr,
+            regPath,
+            &size) == ERROR_SUCCESS &&
+        regPath[0] != L'\0' &&
+        PathFileExistsW(regPath))
+    {
+        return regPath;
+    }
+
+    // Fallback: sibling KaloZip.App.exe in the same folder as this DLL.
     wchar_t modulePath[MAX_PATH] = {};
     GetModuleFileNameW(g_hModule, modulePath, MAX_PATH);
     PathRemoveFileSpecW(modulePath);
@@ -75,7 +95,7 @@ static std::wstring GetArchiveStem(const std::wstring& path)
 
 static void LaunchKaloZip(const std::wstring& args)
 {
-    std::wstring exe = GetSiblingAppExe();
+    std::wstring exe = GetAppExePath();
     if (!PathFileExistsW(exe.c_str()))
         return;
 
