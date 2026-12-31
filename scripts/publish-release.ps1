@@ -160,7 +160,10 @@ $($rows | ForEach-Object { "| ``$($_.Name)`` | $($_.Size) | ``$($_.Sha256)`` |" 
     $ghPath = if ($ghCmd) { $ghCmd.Source } elseif (Test-Path "C:\Program Files\GitHub CLI\gh.exe") { "C:\Program Files\GitHub CLI\gh.exe" } else { $null }
     if ($ghPath) {
         Write-Host "Uploading 3 assets with GitHub CLI..." -ForegroundColor Yellow
-        & $ghPath release create $tag @files --title "KaloZip $tag" --notes-file $notesOut
+        # Pass relative paths so '#' in parent directory names (e.g. '05.C#') is not parsed as a gh asset label separator.
+        $relFiles = $files | ForEach-Object { [System.IO.Path]::GetRelativePath($root, $_) }
+        $relNotes = [System.IO.Path]::GetRelativePath($root, $notesOut)
+        & $ghPath release create $tag @relFiles --title "KaloZip $tag" --notes-file $relNotes
         if ($LASTEXITCODE -ne 0) {
             throw "gh release create failed. (If the release already exists, edit it on GitHub or delete it first.)"
         }
